@@ -55,7 +55,7 @@ html, body {
   top: clamp(22px, 3.4vh, 36px);
   left: clamp(24px, 3.6vw, 48px);
   right: clamp(24px, 3.6vw, 48px);
-  z-index: 10;
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -165,8 +165,13 @@ html, body {
 }
 
 .nav-btn:hover::after,
-.nav-btn:focus-visible::after {
+.nav-btn:focus-visible::after,
+.nav-btn.is-active::after {
   transform: scaleX(1);
+}
+
+.nav-btn.is-active {
+  color: var(--ink);
 }
 
 .nav-btn.is-dropping {
@@ -181,6 +186,13 @@ html, body {
   transform: translateX(-50%);
   z-index: 10;
   max-width: calc(100vw - 32px);
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-museum .vessel-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(16px);
 }
 
 .vessel-bar {
@@ -342,5 +354,559 @@ html, body {
   .vessel-btn {
     padding: 6px 10px;
     font-size: 11px;
+  }
+}
+
+/* ============================================================================
+   WHITE-CUBE CONTEMPORARY ART MUSEUM (Publications Subpage)
+   ============================================================================ */
+.museum-view {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: #f4f2ec;
+}
+
+.museum-view.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.museum-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Architectural White-Cube Gallery Room Backdrop */
+.museum-room-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.museum-wall-plaster {
+  position: absolute;
+  inset: 0 0 15.5vh 0;
+  background:
+    radial-gradient(ellipse 68% 44% at 50% 0%, rgba(255, 253, 246, 0.95) 0%, rgba(244, 242, 236, 0) 72%),
+    linear-gradient(180deg, #f8f7f3 0%, #f3f1eb 68%, #eae7de 100%);
+}
+
+/* Crisp Recessed Museum Shadow-Gap Baseboard */
+.museum-baseboard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15.5vh;
+  height: 16px;
+  background: linear-gradient(180deg, #fbfaf7 0%, #efede6 100%);
+  border-top: 1px solid rgba(17, 17, 17, 0.14);
+  box-shadow:
+    inset 0 2px 3px rgba(17, 17, 17, 0.06),
+    0 3px 10px rgba(32, 26, 18, 0.10);
+}
+
+/* Pale Scandinavian White-Oak Gallery Floor */
+.museum-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15.5vh;
+  background:
+    linear-gradient(180deg, rgba(44, 34, 22, 0.10) 0%, rgba(44, 34, 22, 0.02) 22%, rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(130, 108, 82, 0.065) 0px,
+      rgba(130, 108, 82, 0.065) 1px,
+      transparent 1px,
+      transparent 118px
+    ),
+    linear-gradient(180deg, #e5dfd3 0%, #ded6c7 55%, #d6cdb9 100%);
+}
+
+/* Horizontal Sliding Gallery Wall Track */
+.museum-track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  height: 100%;
+  will-change: transform;
+}
+
+.gallery-bay {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(78px, 10vh, 110px) clamp(64px, 7.5vw, 118px) clamp(110px, 17vh, 165px);
+}
+
+/* Overhead Museum Track Spotlight Cone */
+.gallery-spotlight {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(82vw, 960px);
+  height: 76vh;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 52% 62% at 44% 16%,
+    rgba(255, 253, 245, 0.72) 0%,
+    rgba(255, 252, 242, 0.24) 46%,
+    rgba(244, 242, 236, 0) 76%
+  );
+}
+
+/* Framed Painting + Side Museum Wall Plaque Composition */
+.gallery-exhibit {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(28px, 3.8vw, 56px);
+  max-width: min(1320px, 88vw);
+}
+
+.gallery-exhibit--origin {
+  align-items: center;
+}
+
+/* Bespoke Architectural Gallery Frames */
+.museum-frame {
+  margin: 0;
+  position: relative;
+  flex: 0 1 auto;
+  padding: 10px;
+  border-radius: 1.5px;
+  background: #1b1a18;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    10px 18px 34px rgba(24, 21, 16, 0.18),
+    3px 6px 12px rgba(24, 21, 16, 0.12);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+}
+
+.museum-frame--walnut {
+  background: linear-gradient(145deg, #4b3626 0%, #2f2015 100%);
+}
+
+.museum-frame--oak {
+  background: linear-gradient(145deg, #a88964 0%, #866948 100%);
+}
+
+.museum-frame--ebony {
+  background: linear-gradient(145deg, #252422 0%, #141312 100%);
+}
+
+.museum-frame-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  flex: 0 1 auto;
+  outline: none;
+}
+
+.museum-frame--clickable {
+  cursor: pointer;
+}
+
+.museum-frame--clickable::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(255, 232, 178, 0.92);
+  box-shadow:
+    0 0 18px rgba(246, 212, 134, 0.55),
+    0 0 36px rgba(255, 240, 200, 0.35),
+    inset 0 0 10px rgba(255, 238, 194, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.museum-frame--clickable:hover,
+.museum-frame-link:focus-visible .museum-frame--clickable,
+.gallery-exhibit:has(.museum-plaque-link:hover, .museum-plaque-link:focus-visible) .museum-frame--clickable {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 230, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(240, 204, 122, 0.34),
+    12px 22px 42px rgba(24, 21, 16, 0.20),
+    3px 8px 14px rgba(24, 21, 16, 0.12);
+}
+
+.museum-frame--clickable:hover::after,
+.museum-frame-link:focus-visible .museum-frame--clickable::after,
+.gallery-exhibit:has(.museum-plaque-link:hover, .museum-plaque-link:focus-visible) .museum-frame--clickable::after {
+  opacity: 1;
+}
+
+/* Acid-Free Museum Matboard */
+.museum-mat {
+  background: #fbfaf7;
+  padding: clamp(14px, 2vw, 24px);
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 17, 17, 0.08),
+    inset 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Inner Artwork Canvas / Image / Video Window */
+.museum-artwork {
+  position: relative;
+  height: clamp(240px, 44vh, 410px);
+  max-width: min(54vw, 660px);
+  overflow: hidden;
+  background: #f9fafb;
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 17, 17, 0.10),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.museum-artwork--origin {
+  height: clamp(235px, 43vh, 395px);
+  max-width: min(56vw, 660px);
+}
+
+.museum-artwork img,
+.museum-artwork video,
+.museum-artwork canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.museum-artwork--contain img,
+.museum-artwork--contain video {
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.artwork-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: rgba(17, 17, 17, 0.68);
+  color: #f4f6f8;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Authentic MoMA / Leeum Wall Label Plaque */
+.museum-plaque-link {
+  display: block;
+  flex: 0 0 clamp(260px, 28vw, 390px);
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.museum-plaque {
+  position: relative;
+  flex: 0 0 clamp(260px, 28vw, 390px);
+  padding: 20px 24px 19px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  box-shadow:
+    3px 6px 16px rgba(24, 21, 16, 0.07),
+    1px 2px 4px rgba(24, 21, 16, 0.05);
+  color: var(--ink);
+  user-select: text;
+  margin-bottom: 10px;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.28s ease;
+}
+
+.museum-plaque-link .museum-plaque {
+  flex: none;
+  width: 100%;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.museum-plaque--clickable::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 2px;
+  border: 1.5px solid rgba(246, 214, 142, 0.90);
+  box-shadow:
+    0 0 16px rgba(246, 212, 134, 0.48),
+    0 0 30px rgba(255, 240, 200, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.museum-plaque--clickable:hover,
+.museum-plaque-link:focus-visible .museum-plaque--clickable,
+.gallery-exhibit:has(.museum-frame-link:hover, .museum-frame-link:focus-visible) .museum-plaque--clickable {
+  transform: translateY(-2px);
+  border-color: rgba(235, 198, 118, 0.65);
+  box-shadow:
+    0 0 18px rgba(240, 204, 122, 0.26),
+    5px 10px 22px rgba(24, 21, 16, 0.09),
+    1px 3px 6px rgba(24, 21, 16, 0.06);
+}
+
+.museum-plaque--clickable:hover::after,
+.museum-plaque-link:focus-visible .museum-plaque--clickable::after,
+.gallery-exhibit:has(.museum-frame-link:hover, .museum-frame-link:focus-visible) .museum-plaque--clickable::after {
+  opacity: 1;
+}
+
+.plaque-kicker {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  color: #8c8980;
+  margin-bottom: 8px;
+}
+
+.plaque-title {
+  margin: 0 0 9px;
+  font-family: var(--serif);
+  font-size: clamp(15.5px, 1.45vw, 18.5px);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: #121212;
+}
+
+.plaque-authors {
+  margin: 0 0 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #5e6064;
+}
+
+.plaque-authors .author-self {
+  color: #111111;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(17, 17, 17, 0.28);
+  text-underline-offset: 2px;
+}
+
+.plaque-venue {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #363532;
+}
+
+.plaque-note {
+  margin: 0 0 13px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(17, 17, 17, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.52;
+  color: #6b6c70;
+}
+
+.plaque-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.plaque-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 2px;
+  background: transparent;
+  color: #1d1e20;
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.plaque-link:hover {
+  background: #141414;
+  border-color: #141414;
+  color: #ffffff;
+}
+
+/* Minimalist Left / Right Museum Arrow Controls */
+.museum-arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px);
+  color: #171717;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(17, 17, 17, 0.06);
+  transition:
+    opacity 0.32s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.museum-view.is-chrome-visible .museum-arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.museum-arrow--prev {
+  left: clamp(16px, 2.4vw, 34px);
+}
+
+.museum-arrow--next {
+  right: clamp(16px, 2.4vw, 34px);
+}
+
+.museum-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.museum-arrow:hover:not(:disabled) {
+  background: #141414;
+  border-color: #141414;
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.museum-arrow:disabled {
+  opacity: 0.22 !important;
+  cursor: default;
+}
+
+/* Bottom-Center Gallery Progress Pill */
+.museum-hud {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(20px, 3.2vh, 34px);
+  transform: translateX(-50%);
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(17, 17, 17, 0.10);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.05);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s ease;
+}
+
+.museum-view.is-chrome-visible .museum-hud {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.museum-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.museum-dot {
+  appearance: none;
+  padding: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(17, 17, 17, 0.22);
+  cursor: pointer;
+  transition: transform 0.22s ease, background-color 0.22s ease;
+}
+
+.museum-dot--origin {
+  border-radius: 1.5px;
+  width: 8px;
+  height: 8px;
+  background: transparent;
+  border: 1.5px solid rgba(17, 17, 17, 0.35);
+}
+
+.museum-dot.is-active {
+  background: #141414;
+  border-color: #141414;
+  transform: scale(1.25);
+}
+
+.museum-counter {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #46484d;
+  min-width: 58px;
+  text-align: right;
+}
+
+@media (max-width: 920px) {
+  .gallery-bay {
+    padding: 86px 56px 96px;
+  }
+  .gallery-exhibit {
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .museum-artwork,
+  .museum-artwork--origin {
+    height: clamp(180px, 31vh, 270px);
+    max-width: 78vw;
+  }
+  .museum-plaque-link {
+    flex: 0 0 auto;
+    width: min(80vw, 420px);
+    margin-bottom: 0;
+  }
+  .museum-plaque {
+    flex: 0 0 auto;
+    width: min(80vw, 420px);
+    padding: 14px 16px;
+    margin-bottom: 0;
+  }
+  .museum-plaque-link .museum-plaque {
+    width: 100%;
   }
 }

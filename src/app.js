@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { VESSELS, DEFAULT_VESSEL_INDEX } from '../data/vessels.js';
 import { SuikaAudio } from './sound.js';
 import { FRUIT_TIERS, RARE_VARIANTS, SuikaPhysicsWorld, FireworkSystem } from './suika.js';
+import { PublicationsMuseum } from './museum.js';
 
 // ============================================================================
 // DOM REFERENCES
@@ -19,6 +20,44 @@ const achDescEl = document.getElementById('ach-desc');
 
 const audio = new SuikaAudio();
 const physics = new SuikaPhysicsWorld();
+
+let activeSection = 'home';
+
+function setActiveNavButton(section) {
+  activeSection = section;
+  navButtons.forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.section === section);
+  });
+}
+
+const museum = new PublicationsMuseum({
+  onExitToHome: () => {
+    document.body.classList.remove('is-museum');
+    setActiveNavButton('home');
+  },
+});
+
+function captureHomeSnapshot() {
+  // Render synchronously right before toDataURL so WebGL drawing buffer is pixel-exact!
+  renderer.render(scene, camera);
+  return glCanvas.toDataURL('image/png');
+}
+
+function openPublicationsMuseum() {
+  if (museum.active || museum.transitioning) return;
+  const vessel = VESSELS[state.activeVessel];
+  const fruitCount = physics.fruits.filter((f) => !f.removing && !f.merged).length;
+  const title = fruitCount > 0
+    ? `Untitled (${vessel.vesselName}, ${fruitCount} ${fruitCount === 1 ? 'Fruit' : 'Fruits'})`
+    : `Untitled (${vessel.vesselName})`;
+  const snapshotUrl = captureHomeSnapshot();
+  document.body.classList.add('is-museum');
+  setActiveNavButton('publications');
+  museum.enter(snapshotUrl, {
+    title,
+    medium: 'Pixels on canvas, 2026',
+  });
+}
 
 // ============================================================================
 // THREE.JS PHOTOREALISTIC PURE-WHITE STUDIO STAGE
@@ -453,6 +492,7 @@ function dropFruit(tier, posOverride = null, velOverride = null, variantKey = nu
 }
 
 function handleNavHoverDrop(btn) {
+  if (activeSection !== 'home' || museum.active || museum.transitioning) return;
   const now = performance.now();
   if (now - state.lastSpawnAt < state.spawnCooldownMs) return;
   if (!physics.ready || !fruitTemplates[0] || !fruitTemplates[1]) return;
@@ -479,12 +519,27 @@ navButtons.forEach((btn) => {
   btn.addEventListener('pointerenter', () => handleNavHoverDrop(btn));
   btn.addEventListener('click', (e) => {
     e.preventDefault();
-    handleNavHoverDrop(btn);
+    const sec = btn.dataset.section;
+    if (sec === 'publications') {
+      if (museum.active) {
+        if (museum.currentIndex === 0) museum.goTo(1);
+      } else {
+        openPublicationsMuseum();
+      }
+      return;
+    }
+    if (activeSection === 'home') {
+      handleNavHoverDrop(btn);
+    }
   });
 });
 
 brandMarkEl.addEventListener('click', (e) => {
   e.preventDefault();
+  if (museum.active || museum.transitioning) {
+    museum.exitToHome();
+    return;
+  }
   physics.clearAllFruits();
   resetAchievements();
 });
