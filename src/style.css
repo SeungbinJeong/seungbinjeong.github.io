@@ -1,4 +1,5 @@
 :root {
+  --header-top: clamp(22px, 3.4vh, 36px);
   --bg: #f9fafb;
   --ink: #111111;
   --ink-soft: #52555a;
@@ -52,7 +53,7 @@ html, body {
 /* Top Bar: Left Brand + Right Subpage Navigation */
 .top-bar {
   position: fixed;
-  top: clamp(22px, 3.4vh, 36px);
+  top: var(--header-top);
   left: clamp(24px, 3.6vw, 48px);
   right: clamp(24px, 3.6vw, 48px);
   z-index: 25;
@@ -584,6 +585,7 @@ body.is-about .nav-btn::after {
 }
 
 .museum-frame--clickable:hover,
+.museum-frame--clickable:has(.painting-reference-trigger:focus-visible),
 .museum-frame-link:focus-visible .museum-frame--clickable,
 .gallery-exhibit:has(.museum-plaque-link:hover, .museum-plaque-link:focus-visible) .museum-frame--clickable {
   transform: translateY(-2px);
@@ -596,6 +598,7 @@ body.is-about .nav-btn::after {
 }
 
 .museum-frame--clickable:hover::after,
+.museum-frame--clickable:has(.painting-reference-trigger:focus-visible)::after,
 .museum-frame-link:focus-visible .museum-frame--clickable::after,
 .gallery-exhibit:has(.museum-plaque-link:hover, .museum-plaque-link:focus-visible) .museum-frame--clickable::after {
   opacity: 1;
@@ -626,6 +629,36 @@ body.is-about .nav-btn::after {
   width: min(57.6vh, 52vw, 864px);
   height: auto;
   aspect-ratio: 6 / 5;
+}
+
+.painting-reference-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.painting-reference {
+  position: absolute;
+  inset: auto 8px 8px;
+  padding: .7rem .9rem;
+  background: #24221f;
+  color: #fffaf0;
+  font: 1rem/1.4 var(--serif);
+  text-align: center;
+  pointer-events: none;
+}
+
+.painting-reference:empty { opacity: 0; }
+.painting-reference:not(:empty)::before {
+  content: "Title inspiration";
+  display: block;
+  font: .75rem/1.6 var(--mono);
+  color: #e2d1ae;
 }
 
 .museum-artwork img.is-entering-home {
@@ -1454,15 +1487,31 @@ body.is-about .nav-btn::after {
     );
   }
 }
-@media (max-width: 600px) {
-  .newspaper { width: 94vw; padding: 13px 15px; }
-  .newspaper-masthead { margin-bottom: 10px; }
-  .newspaper-columns { gap: 12px; }
-  .news-main-headline { margin-bottom: 8px; }
-  .news-main-body { grid-template-columns: minmax(70px, .38fr) 1fr; gap: 10px; }
-  .news-copy { font-size: 13px; line-height: 1.42; }
-  .news-side { padding-top: 10px; gap: 10px; }
-  .news-meta-strip { margin-top: 8px; padding-top: 6px; }
-  .news-side-figure { grid-template-columns: 28% 1fr; }
-  .news-brief { font-size: 12px; }
+@media (max-width: 900px), (pointer: coarse) and (max-height: 600px) {
+  .about-stage {
+    position: absolute;
+    inset: calc(var(--header-top) + var(--header-height, 72px) + 12px) 0 0;
+    height: auto;
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 8px 14px max(28px, env(safe-area-inset-bottom));
+  }
+  .newspaper {
+    width: min(100%, 38rem);
+    margin: 0 auto;
+    padding: 20px clamp(16px, 5vw, 32px) 24px;
+    transform: none;
+  }
+  .newspaper-columns, .news-main-body { display: block; }
+  .news-side, .about-spotlight { display: none; }
+  .masthead-title { font-size: clamp(1.6rem, 6.8vw, 2.5rem); letter-spacing: .06em; }
+  .masthead-dateline { flex-wrap: wrap; gap: 4px 8px; font-size: .75rem; letter-spacing: .025em; }
+  .news-kicker { font-size: .75rem; }
+  .news-main-headline { margin-bottom: 16px; font-size: clamp(2rem, 7vw, 2.75rem); }
+  .news-portrait { margin-bottom: 1rem; }
+  .news-portrait img { aspect-ratio: 16 / 10; object-position: 50% 31%; }
+  .news-copy { font-size: 1.125rem; line-height: 1.55; }
+  .news-meta-strip { display: grid; gap: 6px; font-size: .875rem; }
+  #contact-email { justify-self: start; min-height: 44px; font-size: 1rem; }
 }

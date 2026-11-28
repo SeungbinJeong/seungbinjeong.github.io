@@ -37,7 +37,14 @@ export class AboutNewspaper {
     this.originSource = 'home';
     this.timers = [];
     const stage = this.paperEl.parentElement;
+    this.stage = stage;
+    this.readingLayout = matchMedia('(max-width: 900px), (pointer: coarse) and (max-height: 600px)');
+    const header = document.querySelector('.top-bar');
     const fitSheet = () => {
+      if (this.readingLayout.matches) {
+        this.root.style.setProperty('--header-height', header.offsetHeight + 'px');
+        return;
+      }
       const style = getComputedStyle(stage);
       const space = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
       const sheetHeight = this.paperEl.offsetHeight + this.paperEl.offsetWidth * .008;
@@ -46,6 +53,7 @@ export class AboutNewspaper {
     const observer = new ResizeObserver(fitSheet);
     observer.observe(this.paperEl);
     observer.observe(stage);
+    observer.observe(header);
 
     window.addEventListener('keydown', (e) => {
       if (!this.active || this.transitioning) return;
@@ -93,6 +101,7 @@ export class AboutNewspaper {
     this.active = true;
     this.transitioning = true;
     this.originSource = source;
+    this.stage.scrollTop = 0;
 
     printStory(cityStories, this.homeHeadlineEl, document.getElementById('city-brief'), vesselName);
     printStory(galleryStories, this.pubHeadlineEl, document.getElementById('gallery-brief'), vesselName);
@@ -104,7 +113,8 @@ export class AboutNewspaper {
     this.root.setAttribute('aria-hidden', 'false');
 
     const targetPhoto = this._getTargetPhotoEl(source);
-    const zoomTransform = this._computeZoomIntoPhotoTransform(targetPhoto);
+    const compact = this.readingLayout.matches;
+    const zoomTransform = compact ? 'translateY(6px)' : this._computeZoomIntoPhotoTransform(targetPhoto);
     this.cameraEl.style.transition = 'none';
     this.cameraEl.style.transform = zoomTransform;
     void this.cameraEl.offsetWidth;
@@ -113,7 +123,7 @@ export class AboutNewspaper {
       // Safe to hide outgoing subpage right after our opaque frame 0 is committed!
       if (onFirstFrame) onFirstFrame();
       this.root.style.zIndex = '16';
-      this.cameraEl.style.transition = 'transform 940ms cubic-bezier(0.22, 1, 0.36, 1)';
+      this.cameraEl.style.transition = compact ? 'transform 180ms ease-out' : 'transform 940ms cubic-bezier(0.22, 1, 0.36, 1)';
       this.cameraEl.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
     });
 
@@ -126,7 +136,7 @@ export class AboutNewspaper {
     this.timers.push(
       setTimeout(() => {
         this.transitioning = false;
-      }, 980)
+      }, compact ? 200 : 980)
     );
   }
 
@@ -136,6 +146,14 @@ export class AboutNewspaper {
     this.transitioning = true;
     this.root.classList.remove('is-lit');
 
+    if (this.readingLayout.matches) {
+      this.root.classList.add('is-fading-out');
+      this.timers.push(setTimeout(() => {
+        this.closeImmediate();
+        if (this.onExitToHome) this.onExitToHome();
+      }, 350));
+      return;
+    }
     // Always zoom smoothly back into the Home photo!
     const zoomTransform = this._computeZoomIntoPhotoTransform(this.homePhotoEl);
     this.cameraEl.style.transition = 'transform 620ms cubic-bezier(0.4, 0, 0.2, 1)';

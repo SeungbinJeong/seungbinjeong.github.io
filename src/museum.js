@@ -51,19 +51,21 @@ export class PublicationsMuseum {
     this.thumbsEl.innerHTML = '';
     this.thumbCanvases = new Array(this.totalSlides).fill(null);
 
-    // --- BAY 0: The Live Captured Previous Page as a Non-Clickable Framed Painting on the Wall! ---
+    // The previous page becomes the first exhibit.
     const bay0 = document.createElement('section');
     bay0.className = 'gallery-bay gallery-bay--origin';
     bay0.dataset.index = '0';
     bay0.innerHTML = `
       <div class="gallery-spotlight" aria-hidden="true"></div>
       <div class="gallery-exhibit gallery-exhibit--origin">
-        <figure class="museum-frame museum-frame--ebony" id="origin-frame">
+        <figure class="museum-frame museum-frame--ebony museum-frame--clickable" id="origin-frame">
           <div class="museum-mat">
             <div class="museum-artwork museum-artwork--origin" id="origin-artwork">
               <img id="origin-snapshot" alt="Previous page captured as a gallery painting" draggable="false" />
+              <div class="painting-reference" role="status" aria-live="polite"></div>
             </div>
           </div>
+          <button type="button" class="painting-reference-trigger" aria-label="Show the inspiration for this painting" disabled></button>
         </figure>
         <aside class="museum-plaque museum-plaque--origin">
           <div class="plaque-kicker">NO. 00</div>
@@ -79,6 +81,14 @@ export class PublicationsMuseum {
     this.prevImgEl = bay0.querySelector('#origin-snapshot');
     this.prevTitleEl = bay0.querySelector('#origin-plaque-title');
     this.prevMediumEl = bay0.querySelector('#origin-plaque-medium');
+    this.referenceEl = bay0.querySelector('.painting-reference');
+    this.referenceButton = bay0.querySelector('.painting-reference-trigger');
+    this.referenceButton.addEventListener('click', () => {
+      if (!this.active || this.transitioning || this.currentIndex !== 0) return;
+      clearTimeout(this.referenceTimer);
+      this.referenceEl.textContent = this.reference;
+      this.referenceTimer = setTimeout(() => this._hideReference(), 4200);
+    });
 
     // Create low-res thumbnail slot for Painting #0
     this._createThumbButton(0, '00', 'Previous page');
@@ -397,7 +407,13 @@ export class PublicationsMuseum {
   }
 
   _clearTimers() {
+    this._hideReference();
     while (this.timers.length) clearTimeout(this.timers.pop());
+  }
+
+  _hideReference() {
+    clearTimeout(this.referenceTimer);
+    this.referenceEl.textContent = '';
   }
 
   // Compute exact transform so Painting #0's inner artwork canvas fills 100% of the viewport!
@@ -452,6 +468,8 @@ export class PublicationsMuseum {
       this._drawLowResThumb(this.thumbCanvases[0], this.prevImgEl);
     }
     this.prevTitleEl.textContent = meta.title || 'The Last Fruit Supper';
+    this.reference = meta.reference;
+    this.referenceButton.disabled = true;
     this.prevMediumEl.textContent = meta.medium || 'Fruit in glass';
     this.fromPaper = Boolean(meta.fromPaper);
 
@@ -598,6 +616,8 @@ export class PublicationsMuseum {
   }
 
   _updateHud() {
+    this.referenceButton.disabled = !this.active || this.transitioning || this.currentIndex !== 0;
+    if (this.currentIndex !== 0) this._hideReference();
     this.prevBtn.disabled = this.currentIndex <= 0;
     this.nextBtn.disabled = this.currentIndex >= this.totalSlides - 1;
 

@@ -83,19 +83,19 @@ let lastHomePhoto = '';
 let lastGalleryPhoto = '';
 const paintingTitles = {
   home: [
-    'The Last Fruit Supper',
-    'The Birth of Watermelon',
-    'The Persistence of Gravity',
-    'Still Life with a Falling Pear',
-    'The Weeping Watermelon',
-    'Girl with a Pear Earring',
+    { title: 'The Last Fruit Supper', reference: 'The Last Supper · Leonardo da Vinci' },
+    { title: 'The Birth of Watermelon', reference: 'The Birth of Venus · Sandro Botticelli' },
+    { title: 'The Persistence of Gravity', reference: 'The Persistence of Memory · Salvador Dalí' },
+    { title: 'Still Life with a Falling Pear', reference: 'An original title inspired by the tradition of fruit still lifes.' },
+    { title: 'The Weeping Watermelon', reference: 'Weeping Woman · Pablo Picasso' },
+    { title: 'Girl with a Pear Earring', reference: 'Girl with a Pearl Earring · Johannes Vermeer' },
   ],
   paper: [
-    'The Persistence of Newsprint',
-    'Impression, Morning Edition',
-    'The Starry Byline',
-    'A Sunday Afternoon at the Newsstand',
-    'The Song of the Typewriter',
+    { title: 'The Persistence of Newsprint', reference: 'The Persistence of Memory · Salvador Dalí' },
+    { title: 'Impression, Morning Edition', reference: 'Impression, soleil levant · Claude Monet' },
+    { title: 'The Starry Byline', reference: 'The Starry Night · Vincent van Gogh' },
+    { title: 'A Sunday Afternoon at the Newsstand', reference: 'A Sunday on La Grande Jatte · Georges Seurat' },
+    { title: 'The Song of the Typewriter', reference: 'At the Café-Concert: The Song of the Dog · Edgar Degas' },
   ],
 };
 const previousTitle = {};
@@ -122,13 +122,10 @@ async function openPublicationsMuseum() {
     museum.prevImgEl.src = snapshot;
     await museum.prevImgEl.decode();
     if (about.transitioning || fromPaper !== about.active) return;
-    museum.enter(snapshot, fromPaper ? {
-      fromPaper: true,
-      title: nextPaintingTitle('paper'),
-      medium: 'typewriter on paper',
-    } : {
-      title: nextPaintingTitle('home'),
-      medium: 'Fruit in ' + vesselName.toLowerCase().replace(/^klein\b/, 'Klein'),
+    museum.enter(snapshot, {
+      ...nextPaintingTitle(fromPaper ? 'paper' : 'home'),
+      fromPaper,
+      medium: fromPaper ? 'typewriter on paper' : 'Fruit in ' + vesselName.toLowerCase().replace(/^klein\b/, 'Klein'),
     });
     if (fromPaper) about.closeImmediate();
     document.body.classList.remove('is-about');
@@ -139,20 +136,29 @@ async function openPublicationsMuseum() {
   }
 }
 
+async function prepareNewspaperPhotos(fromGallery) {
+  const homePhoto = fromGallery && lastHomePhoto ? lastHomePhoto : await captureHomeSnapshot();
+  const galleryPhoto = fromGallery ? await photograph('publications')
+    : lastGalleryPhoto || await photograph('publications', { firstExhibit: true });
+  lastHomePhoto = homePhoto;
+  lastGalleryPhoto = galleryPhoto;
+  about.homeImgEl.src = homePhoto;
+  about.pubImgEl.src = galleryPhoto;
+  await Promise.all([about.homeImgEl.decode(), about.pubImgEl.decode()]);
+}
+
+about.readingLayout.addEventListener('change', ({ matches }) => {
+  if (!matches && about.active) {
+    prepareNewspaperPhotos(false).catch(error => console.warn('Could not refresh newspaper photos', error));
+  }
+});
+
 async function openAboutNewspaper() {
   if (preparingPage || about.active || about.transitioning || museum.transitioning) return;
   preparingPage = true;
   try {
     const fromGallery = museum.active;
-    const homePhoto = fromGallery && lastHomePhoto ? lastHomePhoto : await captureHomeSnapshot();
-    const galleryPhoto = fromGallery ? await photograph('publications')
-      : lastGalleryPhoto || await photograph('publications', { firstExhibit: true });
-    if (museum.transitioning || fromGallery !== museum.active) return;
-    lastHomePhoto = homePhoto;
-    lastGalleryPhoto = galleryPhoto;
-    about.homeImgEl.src = homePhoto;
-    about.pubImgEl.src = galleryPhoto;
-    await Promise.all([about.homeImgEl.decode(), about.pubImgEl.decode()]);
+    if (!about.readingLayout.matches) await prepareNewspaperPhotos(fromGallery);
     if (museum.transitioning || fromGallery !== museum.active) return;
     about.enter({
       source: fromGallery ? 'publications' : 'home',
