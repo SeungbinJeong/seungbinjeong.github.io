@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SeungbinJeong</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="stage">
+    <!-- Full-viewport Realistic 3D Vessel & Suika Fruit Game Stage -->
+    <canvas id="gl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top-Left Editorial Serif Brand with Hover Color Inversion -->
+    <header class="top-bar">
+      <a href="#home" id="brand-mark" class="brand-mark" aria-label="SeungbinJeong">
+        <span class="brand-first">Seungbin</span><span class="brand-last">Jeong</span>
+      </a>
+
+      <!-- Top-Right Monospace Subpage Navigation (hover drops Apple or Pear!) -->
+      <nav class="site-nav" aria-label="Primary navigation">
+        <button class="nav-btn" type="button" data-section="about">About</button>
+        <button class="nav-btn" type="button" data-section="publications">Publications</button>
+        <button class="nav-btn" type="button" data-section="experience">Experience</button>
+        <button class="nav-btn" type="button" data-section="contact">Contact</button>
+      </nav>
+    </header>
+
+    <!-- Bottom-Center Vessel Selector Bar -->
+    <footer class="vessel-dock" aria-label="Vessel selector">
+      <div id="vessel-bar" class="vessel-bar" role="tablist"></div>
+    </footer>
+
+    <!-- Steam-Style Easter Egg Achievement Toast (bottom-right) -->
+    <aside id="achievement-toast" class="achievement-toast" role="status" aria-live="polite" aria-hidden="true">
+      <div id="ach-icon" class="ach-icon" aria-hidden="true"></div>
+      <div class="ach-body">
+        <div class="ach-kicker">
+          <span>ACHIEVEMENT UNLOCKED</span>
+          <span class="ach-rarity">5.0%</span>
+        </div>
+        <div id="ach-title" class="ach-title"></div>
+        <div id="ach-desc" class="ach-desc"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
