@@ -82,8 +82,21 @@ let preparingPage = false;
 let lastHomePhoto = '';
 let lastGalleryPhoto = '';
 const paintingTitles = {
-  home: ['The Last Fruit Supper', 'The Birth of Watermelon', 'The Persistence of Gravity', 'Still Life with a Falling Pear'],
-  paper: ['The Persistence of Newsprint', 'Impression, Morning Edition', 'The Starry Byline', 'A Sunday Afternoon at the Newsstand'],
+  home: [
+    'The Last Fruit Supper',
+    'The Birth of Watermelon',
+    'The Persistence of Gravity',
+    'Still Life with a Falling Pear',
+    'The Weeping Watermelon',
+    'Girl with a Pear Earring',
+  ],
+  paper: [
+    'The Persistence of Newsprint',
+    'Impression, Morning Edition',
+    'The Starry Byline',
+    'A Sunday Afternoon at the Newsstand',
+    'The Song of the Typewriter',
+  ],
 };
 const previousTitle = {};
 function nextPaintingTitle(source) {
