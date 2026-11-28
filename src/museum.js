@@ -10,7 +10,8 @@ import { PUBLICATIONS } from '../data/publications.js';
 // ============================================================================
 
 export class PublicationsMuseum {
-  constructor({ onExitToHome }) {
+  constructor({ onExitToHome, getHomePhoto }) {
+    this.getHomePhoto = getHomePhoto;
     this.onExitToHome = onExitToHome;
 
     this.root = document.getElementById('museum-view');
@@ -27,6 +28,7 @@ export class PublicationsMuseum {
     this.transitioning = false;
     this.currentIndex = 0; // 0 = Previous Screen Painting, 1..N = Publications
     this.totalSlides = 1 + PUBLICATIONS.length;
+    this.entryIndex = Math.min(2, PUBLICATIONS.length);
     this.timers = [];
     this.suppressClickUntil = 0;
 
@@ -65,9 +67,9 @@ export class PublicationsMuseum {
         </figure>
         <aside class="museum-plaque museum-plaque--origin">
           <div class="plaque-kicker">NO. 00</div>
-          <h2 class="plaque-title" id="origin-plaque-title">Untitled (Home Stage)</h2>
+          <h2 class="plaque-title" id="origin-plaque-title">The Last Fruit Supper</h2>
           <p class="plaque-authors"><strong class="author-self">The Visitor</strong></p>
-          <p class="plaque-venue" id="origin-plaque-medium">Pixels on canvas, 2026</p>
+          <p class="plaque-venue" id="origin-plaque-medium">Fruit in glass</p>
         </aside>
       </div>
     `;
@@ -390,19 +392,12 @@ export class PublicationsMuseum {
 
     window.addEventListener('resize', () => {
       if (!this.active) return;
-      this._syncOriginAspect();
       this._applyTrackTransform(false);
     });
   }
 
   _clearTimers() {
     while (this.timers.length) clearTimeout(this.timers.pop());
-  }
-
-  _syncOriginAspect() {
-    if (!this.prevArtworkEl) return;
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    this.prevArtworkEl.style.aspectRatio = String(aspect);
   }
 
   // Compute exact transform so Painting #0's inner artwork canvas fills 100% of the viewport!
@@ -456,9 +451,9 @@ export class PublicationsMuseum {
     if (this.prevImgEl.complete && this.prevImgEl.naturalWidth > 0) {
       this._drawLowResThumb(this.thumbCanvases[0], this.prevImgEl);
     }
-    this.prevTitleEl.textContent = meta.title || 'Untitled (Home Stage)';
-    this.prevMediumEl.textContent = meta.medium || 'Pixels on canvas, 2026';
-    this._syncOriginAspect();
+    this.prevTitleEl.textContent = meta.title || 'The Last Fruit Supper';
+    this.prevMediumEl.textContent = meta.medium || 'Fruit in glass';
+    this.fromPaper = Boolean(meta.fromPaper);
 
     // Show museum layer immediately (without chrome yet so frame #0 matches 1:1 edge-to-edge!)
     this.root.classList.add('is-active');
@@ -484,10 +479,10 @@ export class PublicationsMuseum {
       this.cameraEl.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
     });
 
-    // PHASE 2: After a brief museum beat admiring Painting #0, glide RIGHT to Publication #1!
+    // Pan from the origin painting straight to the opening paper.
     this.timers.push(
       setTimeout(() => {
-        this.currentIndex = 1;
+        this.currentIndex = this.entryIndex;
         this._applyTrackTransform(true, 920);
         this.root.classList.add('is-chrome-visible');
         this._updateHud();
@@ -505,16 +500,56 @@ export class PublicationsMuseum {
   // ============================================================================
   // RETURN TO HOME (Pan to Painting #0 if needed -> Smooth Zoom Back Into Live Stage!)
   // ============================================================================
-  exitToHome() {
+  async exitToHome() {
     if (!this.active || this.transitioning) return;
     this._clearTimers();
     this.transitioning = true;
     this.root.classList.remove('is-chrome-visible');
-
-    const panDelay = this.currentIndex === 0 ? 0 : 440;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const panDelay = this.currentIndex === 0 || reduced ? 0 : 440;
     if (this.currentIndex !== 0) {
       this.currentIndex = 0;
-      this._applyTrackTransform(true, 420);
+      this._applyTrackTransform(!reduced, 420);
+    }
+
+    if (this.fromPaper) {
+      const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+      let uncrop;
+      try {
+        const [url] = await Promise.all([this.getHomePhoto(), pause(panDelay)]);
+        // Swap only the framed print and give the viewer a beat to see the change.
+        this.prevImgEl.src = url;
+        await this.prevImgEl.decode();
+        if (!reduced) {
+          await pause(260);
+          const box = this.prevArtworkEl.getBoundingClientRect();
+          const w = innerWidth, h = innerHeight;
+          const cover = Math.max(box.width / w, box.height / h);
+          const cameraScale = Math.max(w / box.width, h / box.height);
+          // Match the 6:5 centre crop first; reveal the rest of the home image as we enter.
+          const image = this.prevImgEl;
+          image.classList.add('is-entering-home');
+          image.style.width = w * cover + 'px';
+          image.style.height = h * cover + 'px';
+          const timing = { duration: 760, easing: 'cubic-bezier(.42,0,.2,1)', fill: 'forwards' };
+          const zoom = this._computeZoomIntoOriginTransform();
+          this.cameraEl.style.transition = 'transform 760ms ' + timing.easing;
+          this.cameraEl.style.transform = zoom;
+          uncrop = image.animate([
+            { transform: 'translate(-50%, -50%) scale(1)' },
+            { transform: `translate(-50%, -50%) scale(${1 / (cameraScale * cover)})` },
+          ], timing);
+          await uncrop.finished;
+        }
+      } finally {
+        this.closeImmediate();
+        this.onExitToHome();
+        uncrop?.cancel();
+        this.prevImgEl.classList.remove('is-entering-home');
+        this.prevImgEl.style.removeProperty('width');
+        this.prevImgEl.style.removeProperty('height');
+      }
+      return;
     }
 
     this.timers.push(
@@ -535,6 +570,15 @@ export class PublicationsMuseum {
         if (this.onExitToHome) this.onExitToHome();
       }, panDelay + 660)
     );
+  }
+
+  closeImmediate() {
+    this._clearTimers();
+    this.active = false;
+    this.transitioning = false;
+    this.root.classList.remove('is-active', 'is-chrome-visible');
+    this.root.setAttribute('aria-hidden', 'true');
+    this._stopTeaserLoop();
   }
 
   goTo(nextIndex) {

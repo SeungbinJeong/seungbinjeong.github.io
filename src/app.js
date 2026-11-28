@@ -5,6 +5,8 @@ import { VESSELS, DEFAULT_VESSEL_INDEX } from '../data/vessels.js';
 import { SuikaAudio } from './sound.js';
 import { FRUIT_TIERS, RARE_VARIANTS, SuikaPhysicsWorld, FireworkSystem } from './suika.js';
 import { PublicationsMuseum } from './museum.js';
+import { AboutNewspaper } from './about.js';
+import { photograph } from './snapshot.js';
 
 // ============================================================================
 // DOM REFERENCES
@@ -17,6 +19,37 @@ const achToastEl = document.getElementById('achievement-toast');
 const achIconEl = document.getElementById('ach-icon');
 const achTitleEl = document.getElementById('ach-title');
 const achDescEl = document.getElementById('ach-desc');
+
+const contactEmail = document.getElementById('contact-email').textContent.trim();
+const copyNotice = document.getElementById('copy-notice');
+let copyTimer;
+async function copyEmail() {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(contactEmail);
+    copied = true;
+  } catch {
+    const previousFocus = document.activeElement;
+    const input = document.createElement('textarea');
+    input.value = contactEmail;
+    input.readOnly = true;
+    input.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.append(input);
+    try {
+      input.select();
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    } finally {
+      input.remove();
+      previousFocus?.focus({ preventScroll: true });
+    }
+  }
+  clearTimeout(copyTimer);
+  copyNotice.textContent = copied ? 'Email address copied' : 'Copy manually: ' + contactEmail;
+  copyTimer = setTimeout(() => { copyNotice.textContent = ''; }, copied ? 2000 : 5000);
+}
+document.querySelectorAll('[data-copy-email]').forEach(button => button.addEventListener('click', copyEmail));
 
 const audio = new SuikaAudio();
 const physics = new SuikaPhysicsWorld();
@@ -31,32 +64,96 @@ function setActiveNavButton(section) {
 }
 
 const museum = new PublicationsMuseum({
+  getHomePhoto: () => captureHomeSnapshot().catch(() => lastHomePhoto),
   onExitToHome: () => {
     document.body.classList.remove('is-museum');
     setActiveNavButton('home');
   },
 });
 
-function captureHomeSnapshot() {
-  // Render synchronously right before toDataURL so WebGL drawing buffer is pixel-exact!
-  renderer.render(scene, camera);
-  return glCanvas.toDataURL('image/png');
+const about = new AboutNewspaper({
+  onExitToHome: () => {
+    document.body.classList.remove('is-about');
+    setActiveNavButton('home');
+  },
+});
+
+let preparingPage = false;
+let lastHomePhoto = '';
+let lastGalleryPhoto = '';
+const paintingTitles = {
+  home: ['The Last Fruit Supper', 'The Birth of Watermelon', 'The Persistence of Gravity', 'Still Life with a Falling Pear'],
+  paper: ['The Persistence of Newsprint', 'Impression, Morning Edition', 'The Starry Byline', 'A Sunday Afternoon at the Newsstand'],
+};
+const previousTitle = {};
+function nextPaintingTitle(source) {
+  const options = paintingTitles[source].filter(title => title !== previousTitle[source]);
+  previousTitle[source] = options[Math.floor(Math.random() * options.length)];
+  return previousTitle[source];
 }
 
-function openPublicationsMuseum() {
-  if (museum.active || museum.transitioning) return;
-  const vessel = VESSELS[state.activeVessel];
-  const fruitCount = physics.fruits.filter((f) => !f.removing && !f.merged).length;
-  const title = fruitCount > 0
-    ? `Untitled (${vessel.vesselName}, ${fruitCount} ${fruitCount === 1 ? 'Fruit' : 'Fruits'})`
-    : `Untitled (${vessel.vesselName})`;
-  const snapshotUrl = captureHomeSnapshot();
-  document.body.classList.add('is-museum');
-  setActiveNavButton('publications');
-  museum.enter(snapshotUrl, {
-    title,
-    medium: 'Pixels on canvas, 2026',
-  });
+function captureHomeSnapshot() {
+  renderer.render(scene, camera);
+  return photograph('home', { studioFrame: glCanvas.toDataURL('image/png') });
+}
+
+async function openPublicationsMuseum() {
+  if (preparingPage || museum.active || museum.transitioning || about.transitioning) return;
+  preparingPage = true;
+  try {
+    const fromPaper = about.active;
+    const vesselName = VESSELS[state.activeVessel].vesselName;
+    const snapshot = fromPaper ? await photograph('about') : await captureHomeSnapshot();
+    if (about.transitioning || fromPaper !== about.active) return;
+    if (!fromPaper) lastHomePhoto = snapshot;
+    museum.prevImgEl.src = snapshot;
+    await museum.prevImgEl.decode();
+    if (about.transitioning || fromPaper !== about.active) return;
+    museum.enter(snapshot, fromPaper ? {
+      fromPaper: true,
+      title: nextPaintingTitle('paper'),
+      medium: 'typewriter on paper',
+    } : {
+      title: nextPaintingTitle('home'),
+      medium: 'Fruit in ' + vesselName.toLowerCase().replace(/^klein\b/, 'Klein'),
+    });
+    if (fromPaper) about.closeImmediate();
+    document.body.classList.remove('is-about');
+    document.body.classList.add('is-museum');
+    setActiveNavButton('publications');
+  } finally {
+    preparingPage = false;
+  }
+}
+
+async function openAboutNewspaper() {
+  if (preparingPage || about.active || about.transitioning || museum.transitioning) return;
+  preparingPage = true;
+  try {
+    const fromGallery = museum.active;
+    const homePhoto = fromGallery && lastHomePhoto ? lastHomePhoto : await captureHomeSnapshot();
+    const galleryPhoto = fromGallery ? await photograph('publications')
+      : lastGalleryPhoto || await photograph('publications', { firstExhibit: true });
+    if (museum.transitioning || fromGallery !== museum.active) return;
+    lastHomePhoto = homePhoto;
+    lastGalleryPhoto = galleryPhoto;
+    about.homeImgEl.src = homePhoto;
+    about.pubImgEl.src = galleryPhoto;
+    await Promise.all([about.homeImgEl.decode(), about.pubImgEl.decode()]);
+    if (museum.transitioning || fromGallery !== museum.active) return;
+    about.enter({
+      source: fromGallery ? 'publications' : 'home',
+      vesselName: VESSELS[state.activeVessel].vesselName,
+      onFirstFrame() {
+        if (fromGallery) museum.closeImmediate();
+        document.body.classList.remove('is-museum');
+        document.body.classList.add('is-about');
+        setActiveNavButton('about');
+      },
+    });
+  } finally {
+    preparingPage = false;
+  }
 }
 
 // ============================================================================
@@ -492,7 +589,7 @@ function dropFruit(tier, posOverride = null, velOverride = null, variantKey = nu
 }
 
 function handleNavHoverDrop(btn) {
-  if (activeSection !== 'home' || museum.active || museum.transitioning) return;
+  if (activeSection !== 'home' || museum.active || museum.transitioning || about.active || about.transitioning) return;
   const now = performance.now();
   if (now - state.lastSpawnAt < state.spawnCooldownMs) return;
   if (!physics.ready || !fruitTemplates[0] || !fruitTemplates[1]) return;
@@ -520,22 +617,27 @@ navButtons.forEach((btn) => {
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     const sec = btn.dataset.section;
+    if (sec === 'about') {
+      if (!about.active) openAboutNewspaper();
+      return;
+    }
     if (sec === 'publications') {
       if (museum.active) {
-        if (museum.currentIndex === 0) museum.goTo(1);
+        if (museum.currentIndex === 0) museum.goTo(museum.entryIndex);
       } else {
         openPublicationsMuseum();
       }
       return;
-    }
-    if (activeSection === 'home') {
-      handleNavHoverDrop(btn);
     }
   });
 });
 
 brandMarkEl.addEventListener('click', (e) => {
   e.preventDefault();
+  if (about.active || about.transitioning) {
+    about.exitToHome();
+    return;
+  }
   if (museum.active || museum.transitioning) {
     museum.exitToHome();
     return;

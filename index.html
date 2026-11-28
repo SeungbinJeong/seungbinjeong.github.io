@@ -29,8 +29,7 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <button class="nav-btn" type="button" data-section="about">About</button>
         <button class="nav-btn" type="button" data-section="publications">Publications</button>
-        <button class="nav-btn" type="button" data-section="experience">Experience</button>
-        <button class="nav-btn" type="button" data-section="contact">Contact</button>
+        <button class="nav-btn" type="button" data-section="contact" data-copy-email title="Copy email address">Contact</button>
       </nav>
     </header>
 
@@ -70,6 +69,96 @@
       </footer>
     </section>
 
+    <!-- Broadsheet Newspaper on a Study Desk (About Subpage) -->
+    <section id="about-view" class="about-view" aria-label="About Seungbin Jeong Newspaper" aria-hidden="true">
+      <div id="about-camera" class="about-camera">
+        <div class="about-desk-surface" aria-hidden="true"></div>
+        <div class="about-stage">
+          <article id="about-paper" class="newspaper">
+            <header class="newspaper-masthead">
+              <div class="masthead-rule-top"></div>
+              <h1 class="masthead-title">SEUNGBIN JEONG</h1>
+              <div class="masthead-dateline">
+                <span>SEOUL, KOREA</span>
+                <span>VOL. I &middot; NO. 1</span>
+                <span>2026 EDITION</span>
+              </div>
+            </header>
+
+            <div class="newspaper-columns">
+              <!-- Main Lit Article: Casual About Me + Portrait -->
+              <section class="news-main">
+                <div class="news-kicker">FRONT PAGE &middot; PROFILE</div>
+                <h2 class="news-main-headline">Hi, I'm Seungbin.</h2>
+                <div class="news-main-body">
+                  <figure class="news-portrait">
+                    <img
+                      id="about-portrait-img"
+                      src="./assets/about/seungbin-jeong.jpg"
+                      alt="Seungbin Jeong"
+                      draggable="false"
+                    />
+                  </figure>
+                  <div class="news-copy">
+                    <p>
+                      I'm a Ph.D. student at the
+                      <a href="https://3d.snu.ac.kr/" target="_blank" rel="noopener noreferrer">3D Vision Lab</a>
+                      at Seoul National University, advised by Prof. Young Min Kim. Before that, I got my B.S. in Statistics, also at SNU.
+                    </p>
+                    <p>
+                      I work on computer graphics and animation, mostly human motion with physics simulation. I'm interested in making virtual characters move naturally while still following the laws of physics.
+                    </p>
+                  </div>
+                </div>
+                <div class="news-meta-strip">
+                  <span>Ph.D. Student · SNU 3D Vision Lab</span>
+                  <span>Physics-Based Human Motion</span>
+                  <button id="contact-email" type="button" data-copy-email title="Copy email address">jsb0518@snu.ac.kr</button>
+                </div>
+              </section>
+
+              <!-- Secondary Column: BOTH Home & Publications Sub-Articles -->
+              <aside class="news-side">
+                <div class="news-sub-article">
+                  <div class="news-kicker">CITY DESK</div>
+                  <h3 id="about-home-headline" class="news-side-headline"></h3>
+                  <figure class="news-side-figure">
+                    <div id="about-home-photo" class="news-side-photo">
+                      <img
+                        id="about-home-snapshot"
+                        alt="Home stage printed as a newspaper photograph"
+                        draggable="false"
+                      />
+                    </div>
+                    <p id="city-brief" class="news-brief"></p>
+                  </figure>
+                </div>
+
+                <div class="news-sub-article news-sub-article--second">
+                  <div class="news-kicker">GALLERY DESK</div>
+                  <h3 id="about-pub-headline" class="news-side-headline"></h3>
+                  <figure class="news-side-figure">
+                    <div id="about-pub-photo" class="news-side-photo">
+                      <img
+                        id="about-pub-snapshot"
+                        alt="Publications gallery printed as a newspaper photograph"
+                        draggable="false"
+                      />
+                    </div>
+                    <p id="gallery-brief" class="news-brief"></p>
+                  </figure>
+                </div>
+              </aside>
+            </div>
+          </article>
+        </div>
+        <!-- Warm Desk-Lamp Spotlight Focusing Brightly on the Main Article -->
+        <div id="about-spotlight" class="about-spotlight" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <div id="copy-notice" role="status" aria-live="polite" data-html2canvas-ignore></div>
+
     <!-- Steam-Style Easter Egg Achievement Toast (bottom-right) -->
     <aside id="achievement-toast" class="achievement-toast" role="status" aria-live="polite" aria-hidden="true">
       <div id="ach-icon" class="ach-icon" aria-hidden="true"></div>
@@ -84,6 +173,7 @@
     </aside>
   </main>
 
+  <script defer src="./vendor/html2canvas/html2canvas.min.js"></script>
   <script type="module" src="./src/app.js"></script>
 </body>
 </html>

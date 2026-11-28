@@ -8,40 +8,60 @@ export class SuikaAudio {
     this.master = null;
     this.noiseBuf = null;
     this.lastImpactTime = 0;
-    this._unlockBound = this.unlock.bind(this);
-    window.addEventListener('pointerdown', this._unlockBound, { passive: true });
-    window.addEventListener('keydown', this._unlockBound, { passive: true });
-    window.addEventListener('pointermove', this._unlockBound, { passive: true, once: true });
+    this.hasPlayed = false;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+    } catch {
+      return;
+    }
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.62;
+    this.master.connect(this.ctx.destination);
+
+    // Shared 2s white noise buffer for claps, fireworks & slide whoosh
+    const len = Math.floor(this.ctx.sampleRate * 2.0);
+    this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.ctx.addEventListener('statechange', () => this.syncState());
+    const activate = event => {
+      if (!event.isTrusted || this.ctx.state === 'running') return;
+      if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return;
+      if (event.type === 'keydown' && (event.ctrlKey || event.metaKey || event.altKey || event.key === 'Escape')) return;
+      this.activating = true;
+      setTimeout(() => { this.activating = false; }, 0);
+      this.ctx.resume().then(() => this.syncState()).catch(() => this.syncState());
+    };
+    for (const type of ['pointerdown', 'pointerup', 'keydown', 'click']) {
+      window.addEventListener(type, activate, { capture: true, passive: true });
+    }
+    this.syncState();
+    // A browser may grant autoplay before the first interaction.
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => this.syncState());
+  }
+
+  syncState() {
+    const running = this.ctx.state === 'running';
+    if (running && !this.hasPlayed) {
+      this.hasPlayed = true;
+      this._ring(this.ctx, this.ctx.currentTime, 780, .10, .23);
+    }
   }
 
   ensureContext() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      this.ctx = new AC();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 0.62;
-      this.master.connect(this.ctx.destination);
-
-      // Shared 2s white noise buffer for claps, fireworks & slide whoosh
-      const len = Math.floor(this.ctx.sampleRate * 2.0);
-      this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = this.noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx.state === 'running' ? this.ctx : null;
-  }
-
-  unlock() {
-    this.ensureContext();
+    // The audio clock is frozen during resume. An effect from the activating
+    // gesture can be scheduled on that clock and will start when it runs.
+    if (!this.ctx || (this.ctx.state !== 'running' &&
+        !(this.ctx.state === 'suspended' && this.activating))) return null;
+    return this.ctx;
   }
 
   playDrop(tier = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
+    this.hasPlayed = true;
     const now = ctx.currentTime;
     const base = tier === 0 ? 340 : 285;
     const osc = ctx.createOscillator();
@@ -246,6 +266,7 @@ export class SuikaAudio {
   playSlide() {
     const ctx = this.ensureContext();
     if (!ctx) return;
+    this.hasPlayed = true;
     const now = ctx.currentTime;
     const src = ctx.createBufferSource();
     src.buffer = this.noiseBuf;

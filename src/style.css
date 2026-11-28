@@ -189,10 +189,48 @@ html, body {
   transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.is-museum .vessel-dock {
+body.is-museum .vessel-dock,
+body.is-about .vessel-dock {
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%) translateY(16px);
+}
+
+/* Light-ink header adaptation while viewing the dark walnut desk (About) */
+body.is-about .brand-first {
+  color: #f3eee2;
+  background-color: transparent;
+}
+
+body.is-about .brand-last {
+  color: #16110d;
+  background-color: #f3eee2;
+}
+
+body.is-about .brand-mark:hover .brand-first,
+body.is-about .brand-mark:focus-visible .brand-first {
+  color: #16110d;
+  background-color: #f3eee2;
+}
+
+body.is-about .brand-mark:hover .brand-last,
+body.is-about .brand-mark:focus-visible .brand-last {
+  color: #f3eee2;
+  background-color: transparent;
+}
+
+body.is-about .nav-btn {
+  color: rgba(243, 238, 226, 0.70);
+}
+
+body.is-about .nav-btn:hover,
+body.is-about .nav-btn:focus-visible,
+body.is-about .nav-btn.is-active {
+  color: #f7f3ea;
+}
+
+body.is-about .nav-btn::after {
+  background: #f3eee2;
 }
 
 .vessel-bar {
@@ -585,8 +623,16 @@ body.is-museum .vessel-dock {
 }
 
 .museum-artwork--origin {
-  height: clamp(240px, 48vh, 720px);
-  max-width: min(58vw, 1280px);
+  width: min(57.6vh, 52vw, 864px);
+  height: auto;
+  aspect-ratio: 6 / 5;
+}
+
+.museum-artwork img.is-entering-home {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .museum-artwork img,
@@ -852,7 +898,7 @@ body.is-museum .vessel-dock {
 }
 
 .museum-hud:hover,
-.museum-hud:focus-within {
+.museum-hud:has(:focus-visible) {
   padding: 10px 12px 9px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.94);
@@ -880,7 +926,7 @@ body.is-museum .vessel-dock {
 }
 
 .museum-hud:hover .museum-thumbs,
-.museum-hud:focus-within .museum-thumbs {
+.museum-hud:has(:focus-visible) .museum-thumbs {
   max-height: 132px;
   max-width: min(86vw, 820px);
   opacity: 1;
@@ -1006,10 +1052,13 @@ body.is-museum .vessel-dock {
     align-items: center;
     gap: 18px;
   }
-  .museum-artwork,
-  .museum-artwork--origin {
+  .museum-artwork {
     height: clamp(180px, 31vh, 270px);
     max-width: 82vw;
+  }
+  .museum-artwork--origin {
+    height: auto;
+    width: min(37.2vh, 76vw, 324px);
   }
   .museum-plaque-link {
     flex: 0 0 auto;
@@ -1035,4 +1084,385 @@ body.is-museum .vessel-dock {
   .gallery-bay {
     padding: 84px 20px 96px;
   }
+}
+
+/* ============================================================================
+   BROADSHEET NEWSPAPER ON A STUDY DESK (About Subpage)
+   ============================================================================ */
+.about-view {
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: #987658;
+}
+
+.about-view.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.about-view.is-fading-out {
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+
+.about-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Warm Brightened Oak-Walnut Study Desk Surface */
+.about-desk-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 232, 200, 0.03) 0px,
+      rgba(255, 232, 200, 0.03) 2px,
+      transparent 2px,
+      transparent 34px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(40, 24, 12, 0.07) 0px,
+      rgba(40, 24, 12, 0.07) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    radial-gradient(ellipse 68% 76% at 38% 54%, #b0916f 0%, #9a795b 52%, #795d48 100%);
+}
+
+.about-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(74px, 9.5vh, 118px) clamp(20px, 4vw, 64px) clamp(26px, 4vh, 52px);
+}
+
+/* Tactile Broadsheet Newspaper Resting on the Desk */
+.newspaper {
+  position: relative;
+  width: min(1060px, 86vw, 1520px);
+  padding: clamp(22px, 2.5vw, 44px) clamp(26px, 3vw, 52px) clamp(20px, 2.2vw, 38px);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(35, 26, 16, 0.03) 0%,
+      rgba(255, 255, 255, 0) 8%,
+      rgba(255, 255, 255, 0) 56%,
+      rgba(35, 26, 16, 0.055) 59.5%,
+      rgba(255, 255, 255, 0.24) 60.3%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(35, 26, 16, 0.035) 100%
+    ),
+    linear-gradient(180deg, #f6f1e6 0%, #efe9da 100%);
+  color: #181614;
+  border-radius: 1.5px;
+  box-shadow:
+    /* Subtle stacked newspaper sheets underneath */
+    3px 4px 0 -1px #e4ddcd,
+    4px 5px 0 -1px rgba(18, 13, 8, 0.24),
+    7px 8px 0 -2px #d8d0be,
+    /* Rich cast shadow onto dark walnut desk */
+    0 24px 64px rgba(0, 0, 0, 0.62),
+    0 6px 18px rgba(0, 0, 0, 0.42);
+  flex-shrink: 0;
+  transform: rotate(-0.45deg) scale(var(--paper-fit, 1));
+  user-select: text;
+}
+
+/* Broadsheet Masthead ("SEUNGBIN JEONG") */
+.newspaper-masthead {
+  text-align: center;
+  margin-bottom: clamp(16px, 2vh, 28px);
+}
+
+.masthead-rule-top {
+  height: 3px;
+  border-top: 2px solid #1b1917;
+  border-bottom: 1px solid rgba(27, 25, 23, 0.55);
+  margin-bottom: clamp(8px, 1vh, 14px);
+}
+
+.masthead-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(26px, 3vw, 52px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: #151412;
+  text-transform: uppercase;
+}
+
+.masthead-dateline {
+  margin-top: clamp(8px, 1vh, 14px);
+  padding: 5px 2px;
+  border-top: 1px solid rgba(27, 25, 23, 0.65);
+  border-bottom: 2px solid #1b1917;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: clamp(9.5px, 0.72vw, 13px);
+  letter-spacing: 0.14em;
+  color: #4b4741;
+}
+
+/* Two-Column Broadsheet Grid: Main Profile (60%) + Previous-Screen Article (40%) */
+.newspaper-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+  gap: clamp(22px, 2.8vw, 48px);
+  align-items: start;
+}
+
+.news-kicker {
+  font-family: var(--mono);
+  font-size: clamp(9px, 0.68vw, 12.5px);
+  letter-spacing: 0.14em;
+  color: #6b655c;
+  margin-bottom: clamp(6px, 0.8vh, 12px);
+}
+
+/* Main Article (Brightly Lit by Desk Lamp!) */
+.news-main {
+  position: relative;
+  z-index: 2;
+}
+
+.news-main-headline {
+  margin: 0 0 clamp(14px, 1.7vh, 24px);
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.35vw, 42px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #121110;
+}
+
+.news-main-body {
+  display: grid;
+  grid-template-columns: minmax(145px, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(16px, 2vw, 30px);
+  align-items: start;
+}
+
+.news-portrait {
+  margin: 0;
+}
+
+.news-portrait img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(24, 22, 20, 0.24);
+  background: #ddd6c7;
+}
+
+.news-copy {
+  font-family: var(--serif);
+  font-size: clamp(14.5px, 1.12vw, 21px);
+  line-height: 1.66;
+  color: #201e1b;
+}
+
+.news-copy p {
+  margin: 0 0 clamp(12px, 1.4vh, 20px);
+}
+
+.news-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.news-copy a {
+  color: #121110;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(24, 22, 20, 0.45);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.news-copy a:hover {
+  background: #181614;
+  color: #f6f1e6;
+  text-decoration-color: transparent;
+}
+
+.news-meta-strip {
+  margin-top: clamp(16px, 2vh, 28px);
+  padding-top: clamp(10px, 1.2vh, 16px);
+  border-top: 1px solid rgba(27, 25, 23, 0.24);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-family: var(--mono);
+  font-size: clamp(9.5px, 0.72vw, 13px);
+  letter-spacing: 0.04em;
+  color: #544f47;
+}
+
+/* Secondary Column: Both Home & Publications Sub-Articles */
+#contact-email {
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+#copy-notice {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: clamp(76px, 12vh, 132px);
+  transform: translateX(-50%);
+  max-width: calc(100vw - 28px);
+  width: max-content;
+  padding: 9px 15px;
+  border-radius: 5px;
+  background: #20201f;
+  color: #fff;
+  font: 14px/1.4 var(--mono);
+  pointer-events: none;
+}
+#copy-notice:empty { opacity: 0; }
+
+.news-side {
+  padding-left: clamp(18px, 2.2vw, 34px);
+  border-left: 1px solid rgba(27, 25, 23, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.5vh, 20px);
+}
+
+.news-sub-article--second {
+  padding-top: clamp(11px, 1.3vh, 18px);
+  border-top: 1px solid rgba(27, 25, 23, 0.22);
+}
+
+.news-side-headline {
+  margin: 0 0 clamp(6px, 0.8vh, 11px);
+  font-family: var(--serif);
+  font-size: clamp(13px, 1.05vw, 19px);
+  font-weight: 700;
+  line-height: 1.24;
+  color: #1b1917;
+}
+
+.news-side-figure {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: clamp(10px, 1vw, 18px);
+}
+
+.news-side-photo {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid rgba(24, 22, 20, 0.26);
+  background: #f9fafb;
+}
+
+.news-side-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.news-brief {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(13px, .98vw, 19px);
+  line-height: 1.42;
+  color: #312d28;
+}
+
+/* Soft Warm Reading-Lamp Spotlight: Highlights Main Article while Keeping Desk & Side Articles Bright & Legible */
+.about-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 38% 52% at 37% 55%,
+    rgba(255, 248, 226, 0.04) 0%,
+    rgba(255, 242, 208, 0.02) 48%,
+    rgba(70, 47, 31, 0.08) 76%,
+    rgba(48, 32, 21, 0.18) 100%
+  );
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-view.is-lit .about-spotlight {
+  opacity: 1;
+}
+
+@media (min-width: 1700px) {
+  .newspaper {
+    width: min(1480px, 84vw);
+  }
+}
+
+@media (max-width: 900px) {
+  .newspaper {
+    width: 92vw;
+    transform: scale(var(--paper-fit, 1));
+    padding: 20px 20px 22px;
+  }
+  .newspaper-columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .news-main-body {
+    grid-template-columns: minmax(110px, 0.45fr) 1fr;
+    gap: 14px;
+  }
+  .news-side {
+    padding-left: 0;
+    padding-top: 20px;
+    border-left: 0;
+    border-top: 1px solid rgba(27, 25, 23, 0.24);
+  }
+  .about-spotlight {
+    background: radial-gradient(
+      ellipse 78% 44% at 50% 36%,
+      rgba(255, 245, 214, 0.02) 0%,
+      rgba(70, 47, 31, 0.09) 74%,
+      rgba(48, 32, 21, 0.20) 100%
+    );
+  }
+}
+@media (max-width: 600px) {
+  .newspaper { width: 94vw; padding: 13px 15px; }
+  .newspaper-masthead { margin-bottom: 10px; }
+  .newspaper-columns { gap: 12px; }
+  .news-main-headline { margin-bottom: 8px; }
+  .news-main-body { grid-template-columns: minmax(70px, .38fr) 1fr; gap: 10px; }
+  .news-copy { font-size: 13px; line-height: 1.42; }
+  .news-side { padding-top: 10px; gap: 10px; }
+  .news-meta-strip { margin-top: 8px; padding-top: 6px; }
+  .news-side-figure { grid-template-columns: 28% 1fr; }
+  .news-brief { font-size: 12px; }
 }
