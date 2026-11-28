@@ -459,7 +459,7 @@ body.is-museum .vessel-dock {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(78px, 10vh, 110px) clamp(64px, 7.5vw, 118px) clamp(110px, 17vh, 165px);
+  padding: clamp(78px, 10vh, 130px) clamp(64px, 6.5vw, 136px) clamp(110px, 16.5vh, 210px);
 }
 
 /* Overhead Museum Track Spotlight Cone */
@@ -468,8 +468,8 @@ body.is-museum .vessel-dock {
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(82vw, 960px);
-  height: 76vh;
+  width: min(84vw, 1750px);
+  height: 78vh;
   pointer-events: none;
   background: radial-gradient(
     ellipse 52% 62% at 44% 16%,
@@ -486,12 +486,8 @@ body.is-museum .vessel-dock {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(28px, 3.8vw, 56px);
-  max-width: min(1320px, 88vw);
-}
-
-.gallery-exhibit--origin {
-  align-items: center;
+  gap: clamp(30px, 4vw, 84px);
+  max-width: min(2100px, 88vw);
 }
 
 /* Bespoke Architectural Gallery Frames */
@@ -499,7 +495,7 @@ body.is-museum .vessel-dock {
   margin: 0;
   position: relative;
   flex: 0 1 auto;
-  padding: 10px;
+  padding: clamp(10px, 0.78vw, 18px);
   border-radius: 1.5px;
   background: #1b1a18;
   box-shadow:
@@ -570,7 +566,7 @@ body.is-museum .vessel-dock {
 /* Acid-Free Museum Matboard */
 .museum-mat {
   background: #fbfaf7;
-  padding: clamp(14px, 2vw, 24px);
+  padding: clamp(16px, 2vw, 38px);
   box-shadow:
     inset 0 0 0 1px rgba(17, 17, 17, 0.08),
     inset 0 2px 6px rgba(0, 0, 0, 0.05);
@@ -579,8 +575,8 @@ body.is-museum .vessel-dock {
 /* Inner Artwork Canvas / Image / Video Window */
 .museum-artwork {
   position: relative;
-  height: clamp(240px, 44vh, 410px);
-  max-width: min(54vw, 660px);
+  height: clamp(250px, 50vh, 760px);
+  max-width: min(56vw, 1280px);
   overflow: hidden;
   background: #f9fafb;
   box-shadow:
@@ -589,8 +585,8 @@ body.is-museum .vessel-dock {
 }
 
 .museum-artwork--origin {
-  height: clamp(235px, 43vh, 395px);
-  max-width: min(56vw, 660px);
+  height: clamp(240px, 48vh, 720px);
+  max-width: min(58vw, 1280px);
 }
 
 .museum-artwork img,
@@ -626,17 +622,17 @@ body.is-museum .vessel-dock {
 /* Authentic MoMA / Leeum Wall Label Plaque */
 .museum-plaque-link {
   display: block;
-  flex: 0 0 clamp(260px, 28vw, 390px);
+  flex: 0 0 clamp(280px, 27vw, 560px);
   text-decoration: none;
   color: inherit;
   outline: none;
-  margin-bottom: 10px;
+  margin-bottom: clamp(10px, 1vh, 18px);
 }
 
 .museum-plaque {
   position: relative;
-  flex: 0 0 clamp(260px, 28vw, 390px);
-  padding: 20px 24px 19px;
+  flex: 0 0 clamp(280px, 27vw, 560px);
+  padding: clamp(18px, 1.8vw, 34px) clamp(22px, 2.2vw, 40px);
   background: #ffffff;
   border: 1px solid rgba(17, 17, 17, 0.07);
   box-shadow:
@@ -689,16 +685,16 @@ body.is-museum .vessel-dock {
 
 .plaque-kicker {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: clamp(9.5px, 0.72vw, 14px);
   letter-spacing: 0.13em;
   color: #8c8980;
-  margin-bottom: 8px;
+  margin-bottom: clamp(8px, 0.7vw, 14px);
 }
 
 .plaque-title {
-  margin: 0 0 9px;
+  margin: 0 0 clamp(9px, 0.9vw, 16px);
   font-family: var(--serif);
-  font-size: clamp(15.5px, 1.45vw, 18.5px);
+  font-size: clamp(16.5px, 1.55vw, 30px);
   font-weight: 400;
   line-height: 1.32;
   letter-spacing: -0.01em;
@@ -706,9 +702,9 @@ body.is-museum .vessel-dock {
 }
 
 .plaque-authors {
-  margin: 0 0 6px;
+  margin: 0 0 clamp(6px, 0.65vw, 12px);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: clamp(12px, 0.98vw, 19px);
   line-height: 1.48;
   color: #5e6064;
 }
@@ -725,7 +721,7 @@ body.is-museum .vessel-dock {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 12.5px;
+  font-size: clamp(12.5px, 1.02vw, 20px);
   line-height: 1.45;
   color: #363532;
 }
@@ -774,8 +770,8 @@ body.is-museum .vessel-dock {
   top: 50%;
   transform: translateY(-50%);
   z-index: 22;
-  width: 44px;
-  height: 44px;
+  width: clamp(44px, 3.2vw, 60px);
+  height: clamp(44px, 3.2vw, 60px);
   border-radius: 999px;
   border: 1px solid rgba(17, 17, 17, 0.14);
   background: rgba(255, 255, 255, 0.78);
@@ -800,16 +796,16 @@ body.is-museum .vessel-dock {
 }
 
 .museum-arrow--prev {
-  left: clamp(16px, 2.4vw, 34px);
+  left: clamp(16px, 2.4vw, 44px);
 }
 
 .museum-arrow--next {
-  right: clamp(16px, 2.4vw, 34px);
+  right: clamp(16px, 2.4vw, 44px);
 }
 
 .museum-arrow svg {
-  width: 20px;
-  height: 20px;
+  width: clamp(20px, 1.5vw, 28px);
+  height: clamp(20px, 1.5vw, 28px);
 }
 
 .museum-arrow:hover:not(:disabled) {
@@ -885,8 +881,8 @@ body.is-museum .vessel-dock {
 
 .museum-hud:hover .museum-thumbs,
 .museum-hud:focus-within .museum-thumbs {
-  max-height: 92px;
-  max-width: min(86vw, 560px);
+  max-height: 132px;
+  max-width: min(86vw, 820px);
   opacity: 1;
   margin-bottom: 9px;
   pointer-events: auto;
@@ -913,8 +909,8 @@ body.is-museum .vessel-dock {
 
 .museum-thumb-frame {
   display: block;
-  width: 74px;
-  height: 50px;
+  width: clamp(74px, 5.4vw, 118px);
+  height: clamp(50px, 3.6vw, 78px);
   padding: 2px;
   border-radius: 3px;
   background: #ffffff;

@@ -64,9 +64,9 @@ export class PublicationsMuseum {
           </div>
         </figure>
         <aside class="museum-plaque museum-plaque--origin">
-          <div class="plaque-kicker">ENTRANCE · LIVE ARCHIVE</div>
+          <div class="plaque-kicker">NO. 00</div>
           <h2 class="plaque-title" id="origin-plaque-title">Untitled (Home Stage)</h2>
-          <p class="plaque-authors"><strong class="author-self">You</strong></p>
+          <p class="plaque-authors"><strong class="author-self">The Visitor</strong></p>
           <p class="plaque-venue" id="origin-plaque-medium">Pixels on canvas, 2026</p>
         </aside>
       </div>
@@ -211,9 +211,9 @@ export class PublicationsMuseum {
     const frame = document.createElement('span');
     frame.className = 'museum-thumb-frame';
     const canvas = document.createElement('canvas');
-    // True low-resolution thumbnail bitmap (96x64) for crisp, zero-overhead preview!
-    canvas.width = 96;
-    canvas.height = 64;
+    // Lightweight low-resolution thumbnail bitmap (144x96) crisp even on QHD/4K!
+    canvas.width = 144;
+    canvas.height = 96;
     frame.appendChild(canvas);
 
     const caption = document.createElement('span');
