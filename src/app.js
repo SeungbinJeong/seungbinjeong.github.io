@@ -4,8 +4,8 @@ import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { VESSELS, DEFAULT_VESSEL_INDEX } from '../data/vessels.js';
 import { SuikaAudio } from './sound.js';
 import { FRUIT_TIERS, RARE_VARIANTS, SuikaPhysicsWorld, FireworkSystem } from './suika.js';
-import { PublicationsMuseum } from './museum.js';
-import { AboutNewspaper } from './about.js';
+import { PublicationsMuseum } from './museum.js?v=3099f7b';
+import { AboutNewspaper } from './about.js?v=3099f7b';
 import { photograph } from './snapshot.js';
 
 // ============================================================================
