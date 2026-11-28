@@ -585,7 +585,7 @@ body.is-about .nav-btn::after {
 }
 
 .museum-frame--clickable:hover,
-.museum-frame--clickable:has(.painting-reference-trigger:focus-visible),
+.gallery-exhibit--origin:has(.painting-reference-trigger:is(:hover, :focus-visible)) .museum-frame--clickable,
 .museum-frame-link:focus-visible .museum-frame--clickable,
 .gallery-exhibit:has(.museum-plaque-link:hover, .museum-plaque-link:focus-visible) .museum-frame--clickable {
   transform: translateY(-2px);
@@ -598,7 +598,7 @@ body.is-about .nav-btn::after {
 }
 
 .museum-frame--clickable:hover::after,
-.museum-frame--clickable:has(.painting-reference-trigger:focus-visible)::after,
+.gallery-exhibit--origin:has(.painting-reference-trigger:is(:hover, :focus-visible)) .museum-frame--clickable::after,
 .museum-frame-link:focus-visible .museum-frame--clickable::after,
 .gallery-exhibit:has(.museum-plaque-link:hover, .museum-plaque-link:focus-visible) .museum-frame--clickable::after {
   opacity: 1;
@@ -746,6 +746,7 @@ body.is-about .nav-btn::after {
 }
 
 .museum-plaque--clickable:hover,
+.gallery-exhibit--origin:has(.painting-reference-trigger:is(:hover, :focus-visible)) .museum-plaque--clickable,
 .museum-plaque-link:focus-visible .museum-plaque--clickable,
 .gallery-exhibit:has(.museum-frame-link:hover, .museum-frame-link:focus-visible) .museum-plaque--clickable {
   transform: translateY(-2px);
@@ -757,6 +758,7 @@ body.is-about .nav-btn::after {
 }
 
 .museum-plaque--clickable:hover::after,
+.gallery-exhibit--origin:has(.painting-reference-trigger:is(:hover, :focus-visible)) .museum-plaque--clickable::after,
 .museum-plaque-link:focus-visible .museum-plaque--clickable::after,
 .gallery-exhibit:has(.museum-frame-link:hover, .museum-frame-link:focus-visible) .museum-plaque--clickable::after {
   opacity: 1;

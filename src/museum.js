@@ -67,11 +67,12 @@ export class PublicationsMuseum {
           </div>
           <button type="button" class="painting-reference-trigger" aria-label="Show the inspiration for this painting" disabled></button>
         </figure>
-        <aside class="museum-plaque museum-plaque--origin">
+        <aside class="museum-plaque museum-plaque--origin museum-plaque--clickable">
           <div class="plaque-kicker">NO. 00</div>
           <h2 class="plaque-title" id="origin-plaque-title">The Last Fruit Supper</h2>
           <p class="plaque-authors"><strong class="author-self">The Visitor</strong></p>
           <p class="plaque-venue" id="origin-plaque-medium">Fruit in glass</p>
+          <button type="button" class="painting-reference-trigger" aria-label="Show the title inspiration from the artwork label" disabled></button>
         </aside>
       </div>
     `;
@@ -82,8 +83,9 @@ export class PublicationsMuseum {
     this.prevTitleEl = bay0.querySelector('#origin-plaque-title');
     this.prevMediumEl = bay0.querySelector('#origin-plaque-medium');
     this.referenceEl = bay0.querySelector('.painting-reference');
-    this.referenceButton = bay0.querySelector('.painting-reference-trigger');
-    this.referenceButton.addEventListener('click', () => {
+    this.referenceButtons = bay0.querySelectorAll('.painting-reference-trigger');
+    bay0.addEventListener('click', event => {
+      if (!event.target.closest('.painting-reference-trigger')) return;
       if (!this.active || this.transitioning || this.currentIndex !== 0) return;
       clearTimeout(this.referenceTimer);
       this.referenceEl.textContent = this.reference;
@@ -469,7 +471,7 @@ export class PublicationsMuseum {
     }
     this.prevTitleEl.textContent = meta.title || 'The Last Fruit Supper';
     this.reference = meta.reference;
-    this.referenceButton.disabled = true;
+    this.referenceButtons.forEach(button => { button.disabled = true; });
     this.prevMediumEl.textContent = meta.medium || 'Fruit in glass';
     this.fromPaper = Boolean(meta.fromPaper);
 
@@ -616,7 +618,8 @@ export class PublicationsMuseum {
   }
 
   _updateHud() {
-    this.referenceButton.disabled = !this.active || this.transitioning || this.currentIndex !== 0;
+    const canShowReference = this.active && !this.transitioning && this.currentIndex === 0;
+    this.referenceButtons.forEach(button => { button.disabled = !canShowReference; });
     if (this.currentIndex !== 0) this._hideReference();
     this.prevBtn.disabled = this.currentIndex <= 0;
     this.nextBtn.disabled = this.currentIndex >= this.totalSlides - 1;
