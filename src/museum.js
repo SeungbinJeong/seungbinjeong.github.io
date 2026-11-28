@@ -18,6 +18,8 @@ export class PublicationsMuseum {
     this.trackEl = document.getElementById('museum-track');
     this.prevBtn = document.getElementById('museum-prev');
     this.nextBtn = document.getElementById('museum-next');
+    this.hudEl = document.getElementById('museum-hud');
+    this.thumbsEl = document.getElementById('museum-thumbs');
     this.dotsEl = document.getElementById('museum-dots');
     this.counterEl = document.getElementById('museum-counter');
 
@@ -26,11 +28,13 @@ export class PublicationsMuseum {
     this.currentIndex = 0; // 0 = Previous Screen Painting, 1..N = Publications
     this.totalSlides = 1 + PUBLICATIONS.length;
     this.timers = [];
+    this.suppressClickUntil = 0;
 
     this.prevArtworkEl = null;
     this.prevImgEl = null;
     this.prevTitleEl = null;
     this.prevMediumEl = null;
+    this.thumbCanvases = [];
     this.demoCanvases = [];
     this.videoEls = [];
     this.rafId = null;
@@ -42,18 +46,20 @@ export class PublicationsMuseum {
   _buildGallery() {
     this.trackEl.innerHTML = '';
     this.dotsEl.innerHTML = '';
+    this.thumbsEl.innerHTML = '';
+    this.thumbCanvases = new Array(this.totalSlides).fill(null);
 
-    // --- BAY 0: The Live Captured Previous Page as a Framed Painting on the Wall! ---
+    // --- BAY 0: The Live Captured Previous Page as a Non-Clickable Framed Painting on the Wall! ---
     const bay0 = document.createElement('section');
     bay0.className = 'gallery-bay gallery-bay--origin';
     bay0.dataset.index = '0';
     bay0.innerHTML = `
       <div class="gallery-spotlight" aria-hidden="true"></div>
       <div class="gallery-exhibit gallery-exhibit--origin">
-        <figure class="museum-frame museum-frame--ebony museum-frame--clickable" id="origin-frame" title="Click to step back into the live stage">
+        <figure class="museum-frame museum-frame--ebony" id="origin-frame">
           <div class="museum-mat">
             <div class="museum-artwork museum-artwork--origin" id="origin-artwork">
-              <img id="origin-snapshot" alt="Previous page captured as a gallery painting" />
+              <img id="origin-snapshot" alt="Previous page captured as a gallery painting" draggable="false" />
             </div>
           </div>
         </figure>
@@ -72,10 +78,8 @@ export class PublicationsMuseum {
     this.prevTitleEl = bay0.querySelector('#origin-plaque-title');
     this.prevMediumEl = bay0.querySelector('#origin-plaque-medium');
 
-    const stepBack = () => {
-      if (this.active && !this.transitioning) this.exitToHome();
-    };
-    bay0.querySelector('#origin-frame').addEventListener('click', stepBack);
+    // Create low-res thumbnail slot for Painting #0
+    this._createThumbButton(0, '00', 'Previous page');
 
     // --- BAYS 1..N: Framed Research Publications + MoMA Wall Plaques ---
     PUBLICATIONS.forEach((pub, idx) => {
@@ -98,11 +102,11 @@ export class PublicationsMuseum {
 
       const projectUrl = pub.projectUrl || (pub.links && pub.links[0] && pub.links[0].href) || '';
       const frameTagOpen = projectUrl
-        ? `<a class="museum-frame-link" href="${projectUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open project page: ${pub.title}">`
+        ? `<a class="museum-frame-link" href="${projectUrl}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="Open project page: ${pub.title}">`
         : '';
       const frameTagClose = projectUrl ? '</a>' : '';
       const plaqueTagOpen = projectUrl
-        ? `<a class="museum-plaque-link" href="${projectUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open project page: ${pub.title}">`
+        ? `<a class="museum-plaque-link" href="${projectUrl}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="Open project page: ${pub.title}">`
         : '';
       const plaqueTagClose = projectUrl ? '</a>' : '';
 
@@ -130,6 +134,10 @@ export class PublicationsMuseum {
       const artSlot = bay.querySelector('.museum-artwork');
       artSlot.style.aspectRatio = String(pub.aspect || 16 / 10);
 
+      // Create low-res thumbnail slot for Publication slideIndex
+      const shortLabel = String(slideIndex).padStart(2, '0');
+      const thumbCanvas = this._createThumbButton(slideIndex, shortLabel, pub.title);
+
       if (pub.mediaType === 'video' && pub.mediaSrc) {
         const vid = document.createElement('video');
         vid.src = pub.mediaSrc;
@@ -137,12 +145,17 @@ export class PublicationsMuseum {
         vid.loop = true;
         vid.muted = true;
         vid.playsInline = true;
+        vid.draggable = false;
+        vid.addEventListener('loadeddata', () => this._drawLowResThumb(thumbCanvas, vid), { once: true });
         artSlot.appendChild(vid);
         this.videoEls.push({ slideIndex, el: vid });
       } else if (pub.mediaType === 'image' && pub.mediaSrc) {
         const img = document.createElement('img');
         img.src = pub.mediaSrc;
         img.alt = pub.title;
+        img.draggable = false;
+        img.addEventListener('load', () => this._drawLowResThumb(thumbCanvas, img), { once: true });
+        if (img.complete && img.naturalWidth > 0) this._drawLowResThumb(thumbCanvas, img);
         artSlot.appendChild(img);
       } else {
         // High-craft sample scientific/graphics teaser canvas
@@ -158,6 +171,7 @@ export class PublicationsMuseum {
           ctx: canvas.getContext('2d'),
           animated: pub.mediaBadge === 'TEASER LOOP',
           drawnOnce: false,
+          thumbCanvas,
         });
       }
 
@@ -171,20 +185,177 @@ export class PublicationsMuseum {
       this.trackEl.appendChild(bay);
     });
 
-    // --- Bottom-Center Gallery Index Dots (Publications 1..N only) ---
-    for (let i = 1; i < this.totalSlides; i++) {
+    // --- Bottom-Center Gallery Index Dots (0 = Origin painting, 1..N = Publications) ---
+    for (let i = 0; i < this.totalSlides; i++) {
       const dot = document.createElement('button');
       dot.type = 'button';
-      dot.className = 'museum-dot';
-      dot.setAttribute('aria-label', `Publication ${i}`);
+      dot.className = 'museum-dot' + (i === 0 ? ' museum-dot--origin' : '');
+      dot.setAttribute(
+        'aria-label',
+        i === 0 ? 'Previous page painting' : `Publication ${i}`
+      );
       dot.addEventListener('click', () => this.goTo(i));
       this.dotsEl.appendChild(dot);
     }
   }
 
+  _createThumbButton(slideIndex, codeLabel, titleText) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'museum-thumb' + (slideIndex === 0 ? ' museum-thumb--origin' : '');
+    btn.dataset.index = String(slideIndex);
+    btn.title = titleText;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-label', `${codeLabel}: ${titleText}`);
+
+    const frame = document.createElement('span');
+    frame.className = 'museum-thumb-frame';
+    const canvas = document.createElement('canvas');
+    // True low-resolution thumbnail bitmap (96x64) for crisp, zero-overhead preview!
+    canvas.width = 96;
+    canvas.height = 64;
+    frame.appendChild(canvas);
+
+    const caption = document.createElement('span');
+    caption.className = 'museum-thumb-label';
+    caption.textContent = codeLabel;
+
+    btn.appendChild(frame);
+    btn.appendChild(caption);
+    btn.addEventListener('click', () => this.goTo(slideIndex));
+
+    this.thumbsEl.appendChild(btn);
+    this.thumbCanvases[slideIndex] = canvas;
+    return canvas;
+  }
+
+  _drawLowResThumb(thumbCanvas, sourceEl) {
+    if (!thumbCanvas || !sourceEl) return;
+    const ctx = thumbCanvas.getContext('2d');
+    const tw = thumbCanvas.width;
+    const th = thumbCanvas.height;
+    const sw = sourceEl.naturalWidth || sourceEl.videoWidth || sourceEl.width || tw;
+    const sh = sourceEl.naturalHeight || sourceEl.videoHeight || sourceEl.height || th;
+    if (!sw || !sh) return;
+
+    // Cover-crop cleanly into the low-res 96x64 thumbnail canvas
+    const sRatio = sw / sh;
+    const tRatio = tw / th;
+    let sx = 0, sy = 0, cw = sw, ch = sh;
+    if (sRatio > tRatio) {
+      cw = sh * tRatio;
+      sx = (sw - cw) * 0.5;
+    } else {
+      ch = sw / tRatio;
+      sy = (sh - ch) * 0.5;
+    }
+    ctx.fillStyle = '#f9fafb';
+    ctx.fillRect(0, 0, tw, th);
+    ctx.drawImage(sourceEl, sx, sy, cw, ch, 0, 0, tw, th);
+  }
+
   _bindControls() {
     this.prevBtn.addEventListener('click', () => this.goTo(this.currentIndex - 1));
     this.nextBtn.addEventListener('click', () => this.goTo(this.currentIndex + 1));
+
+    // Prevent link navigation right after a horizontal swipe/drag gesture
+    this.root.addEventListener(
+      'click',
+      (e) => {
+        if (performance.now() < this.suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true
+    );
+
+    // Smooth touch swipe & mouse drag sliding between paintings!
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let velX = 0;
+    let dragging = false;
+
+    this.root.addEventListener('pointerdown', (e) => {
+      if (!this.active || this.transitioning) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('.museum-arrow, .museum-hud')) return;
+      pointerId = e.pointerId;
+      startX = lastX = e.clientX;
+      startY = e.clientY;
+      lastT = performance.now();
+      velX = 0;
+      dragging = false;
+    });
+
+    this.root.addEventListener('pointermove', (e) => {
+      if (pointerId === null || e.pointerId !== pointerId) return;
+      if (!this.active || this.transitioning) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (!dragging) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+          dragging = true;
+          this.root.classList.add('is-dragging');
+          try {
+            this.root.setPointerCapture(pointerId);
+          } catch (_) {}
+        } else if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) {
+          pointerId = null;
+          return;
+        } else {
+          return;
+        }
+      }
+
+      const now = performance.now();
+      const dt = Math.max(1, now - lastT);
+      velX = (e.clientX - lastX) / dt;
+      lastX = e.clientX;
+      lastT = now;
+
+      // Rubber-band resistance at gallery edges (first/last painting)
+      let offsetPx = dx;
+      if ((this.currentIndex === 0 && dx > 0) || (this.currentIndex === this.totalSlides - 1 && dx < 0)) {
+        offsetPx = dx * 0.26;
+      }
+      this.trackEl.style.transition = 'none';
+      this.trackEl.style.transform = `translate3d(calc(${-this.currentIndex * 100}vw + ${offsetPx.toFixed(1)}px), 0, 0)`;
+    });
+
+    const finishDrag = (e) => {
+      if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+      const pid = pointerId;
+      pointerId = null;
+      if (!dragging) return;
+
+      dragging = false;
+      this.root.classList.remove('is-dragging');
+      if (this.root.hasPointerCapture(pid)) {
+        try {
+          this.root.releasePointerCapture(pid);
+        } catch (_) {}
+      }
+
+      this.suppressClickUntil = performance.now() + 260;
+      const dx = (e ? e.clientX : lastX) - startX;
+      const threshold = Math.min(92, window.innerWidth * 0.14);
+
+      if ((dx < -threshold || velX < -0.35) && this.currentIndex < this.totalSlides - 1) {
+        this.currentIndex += 1;
+      } else if ((dx > threshold || velX > 0.35) && this.currentIndex > 0) {
+        this.currentIndex -= 1;
+      }
+      this._applyTrackTransform(true, 560);
+      this._updateHud();
+    };
+
+    this.root.addEventListener('pointerup', finishDrag);
+    this.root.addEventListener('pointercancel', finishDrag);
 
     window.addEventListener('keydown', (e) => {
       if (!this.active || this.transitioning) return;
@@ -278,9 +449,15 @@ export class PublicationsMuseum {
     this.transitioning = true;
     this.currentIndex = 0;
 
+    this.prevImgEl.onload = () => {
+      this._drawLowResThumb(this.thumbCanvases[0], this.prevImgEl);
+    };
     this.prevImgEl.src = snapshotDataUrl;
+    if (this.prevImgEl.complete && this.prevImgEl.naturalWidth > 0) {
+      this._drawLowResThumb(this.thumbCanvases[0], this.prevImgEl);
+    }
     this.prevTitleEl.textContent = meta.title || 'Untitled (Home Stage)';
-    this.prevMediumEl.textContent = meta.medium || 'Interactive WebGL & Rapier3D, 2026';
+    this.prevMediumEl.textContent = meta.medium || 'Pixels on canvas, 2026';
     this._syncOriginAspect();
 
     // Show museum layer immediately (without chrome yet so frame #0 matches 1:1 edge-to-edge!)
@@ -362,15 +539,14 @@ export class PublicationsMuseum {
 
   goTo(nextIndex) {
     if (!this.active || this.transitioning) return;
-    // Keep browsing strictly within Publications (1..N); Painting #0 is entrance/exit portal only!
-    const clamped = Math.max(1, Math.min(this.totalSlides - 1, nextIndex));
+    const clamped = Math.max(0, Math.min(this.totalSlides - 1, nextIndex));
     if (clamped === this.currentIndex) return;
     this.currentIndex = clamped;
-    this._applyTrackTransform(true, 760);
+    this._applyTrackTransform(true, 700);
     this._updateHud();
   }
 
-  _applyTrackTransform(animated = true, durationMs = 760) {
+  _applyTrackTransform(animated = true, durationMs = 700) {
     this.trackEl.style.transition = animated
       ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`
       : 'none';
@@ -378,16 +554,20 @@ export class PublicationsMuseum {
   }
 
   _updateHud() {
-    this.prevBtn.disabled = this.currentIndex <= 1;
+    this.prevBtn.disabled = this.currentIndex <= 0;
     this.nextBtn.disabled = this.currentIndex >= this.totalSlides - 1;
 
-    Array.from(this.dotsEl.children).forEach((dot, idx) => {
-      const slideIdx = idx + 1;
-      dot.classList.toggle('is-active', slideIdx === this.currentIndex);
-      dot.setAttribute('aria-current', slideIdx === this.currentIndex ? 'true' : 'false');
+    Array.from(this.dotsEl.children).forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === this.currentIndex);
+      dot.setAttribute('aria-current', i === this.currentIndex ? 'true' : 'false');
     });
 
-    const cur = String(Math.max(1, this.currentIndex)).padStart(2, '0');
+    Array.from(this.thumbsEl.children).forEach((thumb, i) => {
+      thumb.classList.toggle('is-active', i === this.currentIndex);
+      thumb.setAttribute('aria-selected', String(i === this.currentIndex));
+    });
+
+    const cur = String(this.currentIndex).padStart(2, '0');
     const tot = String(PUBLICATIONS.length).padStart(2, '0');
     this.counterEl.textContent = `${cur} / ${tot}`;
 
