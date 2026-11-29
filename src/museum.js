@@ -91,8 +91,8 @@ export class PublicationsMuseum {
       this.referenceEl.textContent = this.reference;
       const image = document.createElement('img');
       image.className = 'reference-mosaic';
-      image.src = `./assets/paintings/${this.palette}.png`;
-      image.alt = 'Eight representative colors rearranged in an 8 by 8 grid';
+      image.src = `./assets/paintings/${this.palette}.png?v=3x3`;
+      image.alt = 'Eight representative colors arranged in a 3 by 3 grid';
       this.referenceEl.prepend(image);
       this.referenceTimer = setTimeout(() => this._hideReference(), 4200);
     });
