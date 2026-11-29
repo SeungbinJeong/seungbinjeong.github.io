@@ -62,7 +62,10 @@ export class PublicationsMuseum {
           <div class="museum-mat">
             <div class="museum-artwork museum-artwork--origin" id="origin-artwork">
               <img id="origin-snapshot" alt="Previous page captured as a gallery painting" draggable="false" />
-              <div class="painting-reference" role="status" aria-live="polite"></div>
+              <div class="painting-reference" role="status" aria-live="polite">
+                <img class="reference-mosaic" width="3" height="3" alt="Eight representative colors arranged in a 3 by 3 grid" />
+                <span class="reference-credit"></span>
+              </div>
             </div>
           </div>
           <button type="button" class="painting-reference-trigger" aria-label="Show the inspiration for this painting" disabled></button>
@@ -83,17 +86,15 @@ export class PublicationsMuseum {
     this.prevTitleEl = bay0.querySelector('#origin-plaque-title');
     this.prevMediumEl = bay0.querySelector('#origin-plaque-medium');
     this.referenceEl = bay0.querySelector('.painting-reference');
+    this.referenceImage = this.referenceEl.querySelector('.reference-mosaic');
+    this.referenceImage.addEventListener('load', () => this.referenceImage.classList.add('is-ready'));
+    this.referenceCredit = this.referenceEl.querySelector('.reference-credit');
     this.referenceButtons = bay0.querySelectorAll('.painting-reference-trigger');
     bay0.addEventListener('click', event => {
       if (!event.target.closest('.painting-reference-trigger')) return;
       if (!this.active || this.transitioning || this.currentIndex !== 0) return;
       clearTimeout(this.referenceTimer);
-      this.referenceEl.textContent = this.reference;
-      const image = document.createElement('img');
-      image.className = 'reference-mosaic';
-      image.src = `./assets/paintings/${this.palette}.png?v=3x3`;
-      image.alt = 'Eight representative colors arranged in a 3 by 3 grid';
-      this.referenceEl.prepend(image);
+      this.referenceEl.classList.add('is-visible');
       this.referenceTimer = setTimeout(() => this._hideReference(), 4200);
     });
 
@@ -420,7 +421,7 @@ export class PublicationsMuseum {
 
   _hideReference() {
     clearTimeout(this.referenceTimer);
-    this.referenceEl.textContent = '';
+    this.referenceEl.classList.remove('is-visible');
   }
 
   // Compute exact transform so Painting #0's inner artwork canvas fills 100% of the viewport!
@@ -475,8 +476,12 @@ export class PublicationsMuseum {
       this._drawLowResThumb(this.thumbCanvases[0], this.prevImgEl);
     }
     this.prevTitleEl.textContent = meta.title || 'The Last Fruit Supper';
-    this.reference = meta.reference;
-    this.palette = meta.palette;
+    this.referenceCredit.textContent = meta.reference;
+    const paletteSrc = `./assets/paintings/${meta.palette}.png?v=3x3`;
+    if (this.referenceImage.getAttribute('src') !== paletteSrc) {
+      this.referenceImage.classList.remove('is-ready');
+      this.referenceImage.src = paletteSrc;
+    }
     this.referenceButtons.forEach(button => { button.disabled = true; });
     this.prevMediumEl.textContent = meta.medium || 'Fruit in glass';
     this.fromPaper = Boolean(meta.fromPaper);

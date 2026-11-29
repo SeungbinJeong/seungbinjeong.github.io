@@ -644,6 +644,9 @@ body.is-about .nav-btn::after {
 
 .painting-reference {
   position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms ease-out, visibility 0s linear 180ms;
   inset: auto 8px 8px;
   padding: .7rem .9rem;
   background: #24221f;
@@ -653,14 +656,26 @@ body.is-about .nav-btn::after {
   pointer-events: none;
 }
 
-.painting-reference:empty { opacity: 0; }
+.painting-reference.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 240ms ease-out;
+}
 .museum-artwork img.reference-mosaic {
   width: clamp(40px, 8vh, 80px);
   height: auto;
   margin: 4px auto 6px;
   image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
 }
-.painting-reference:not(:empty)::before {
+.museum-artwork img.reference-mosaic.is-ready { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .painting-reference, .painting-reference.is-visible, .museum-artwork img.reference-mosaic {
+    transition: none;
+  }
+}
+.painting-reference::before {
   content: "Title inspiration";
   display: block;
   font: .75rem/1.6 var(--mono);
