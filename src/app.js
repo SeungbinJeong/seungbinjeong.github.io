@@ -111,7 +111,6 @@ const paintingTitles = {
     { title: 'Girl with a Pear Earring', reference: 'Girl with a Pearl Earring · Johannes Vermeer', palette: 'pearl-earring' },
   ],
   paper: [
-    { title: 'The Persistence of Newsprint', reference: 'The Persistence of Memory · Salvador Dalí', palette: 'persistence-of-memory' },
     { title: 'Impression, Morning Edition', reference: 'Impression, soleil levant · Claude Monet', palette: 'impression-sunrise' },
     { title: 'The Starry Byline', reference: 'The Starry Night · Vincent van Gogh', palette: 'starry-night' },
     { title: 'A Sunday Afternoon at the Newsstand', reference: 'A Sunday on La Grande Jatte · Georges Seurat', palette: 'grande-jatte' },
