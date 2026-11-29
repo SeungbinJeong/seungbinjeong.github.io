@@ -8,10 +8,10 @@
 //   - aspect: width/height ratio of the teaser (e.g. 4 / 3, 16 / 9, 16 / 10)
 // ============================================================================
 
-export const PUBLICATIONS = [
+const catalog = [
   {
     id: 'stepcontrol',
-    catalogNo: 'NO. 01',
+    hidden: true,
     title: 'StepControl: Long-Horizon Human Motion Generation from Foot-Contact Schedules',
     authors: [
       'Hojun Jang',
@@ -36,7 +36,6 @@ export const PUBLICATIONS = [
   },
   {
     id: 'adaptive-reference-refinement',
-    catalogNo: 'NO. 02',
     title: 'Adaptive Reference Refinement for Physics-based Motion Retargeting',
     authors: ['Seungbin Jeong', 'Young Min Kim'],
     venue: 'Computer Graphics Forum (Pacific Graphics)',
@@ -51,3 +50,5 @@ export const PUBLICATIONS = [
     ],
   },
 ];
+
+export const PUBLICATIONS = catalog.filter(publication => !publication.hidden);

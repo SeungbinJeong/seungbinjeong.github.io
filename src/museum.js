@@ -1,4 +1,4 @@
-import { PUBLICATIONS } from '../data/publications.js';
+import { PUBLICATIONS } from '../data/publications.js?v=gallery-2';
 
 // ============================================================================
 // WHITE-CUBE CONTEMPORARY ART MUSEUM GALLERY (Publications Page)
@@ -136,7 +136,7 @@ export class PublicationsMuseum {
           ${frameTagClose}
           ${plaqueTagOpen}
           <aside class="museum-plaque${projectUrl ? ' museum-plaque--clickable' : ''}">
-            <div class="plaque-kicker">${pub.catalogNo || `NO. 0${slideIndex}`}</div>
+            <div class="plaque-kicker">${pub.catalogNo || `NO. ${String(slideIndex).padStart(2, '0')}`}</div>
             <h2 class="plaque-title">${pub.title}</h2>
             <p class="plaque-authors">${authorsHtml}</p>
             <p class="plaque-venue">${venueLine}</p>
