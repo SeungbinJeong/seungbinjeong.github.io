@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { VESSELS, DEFAULT_VESSEL_INDEX } from '../data/vessels.js';
 import { SuikaAudio } from './sound.js?v=studio-controls';
 import { FRUIT_TIERS, RARE_VARIANTS, SuikaPhysicsWorld, FireworkSystem } from './suika.js?v=studio-controls';
-import { PublicationsMuseum } from './museum.js?v=studio-controls';
+import { PublicationsMuseum } from './museum.js?v=painting-palettes';
 import { AboutNewspaper } from './about.js?v=3099f7b';
 import { photograph } from './snapshot.js?v=portrait-crop';
 
@@ -101,26 +101,24 @@ let lastHomePhoto = '';
 let lastGalleryPhoto = '';
 const paintingTitles = {
   home: [
-    { title: 'The Last Fruit Supper', reference: 'The Last Supper · Leonardo da Vinci' },
-    { title: 'The Birth of Watermelon', reference: 'The Birth of Venus · Sandro Botticelli' },
-    { title: 'The Persistence of Gravity', reference: 'The Persistence of Memory · Salvador Dalí' },
-    { title: 'The Glass of Apples', reference: 'The Basket of Apples · Paul Cézanne' },
-    { title: 'The Great Wave of Watermelons', reference: 'The Great Wave · Katsushika Hokusai',
-      mosaic: './assets/paintings/great-wave.png' }, // The Met, Open Access (CC0), object 45434.
-    { title: 'The Creation of a Melon', reference: 'The Creation of Adam · Michelangelo' },
-    { title: 'The Weeping Watermelon', reference: 'Weeping Woman · Pablo Picasso' },
-    { title: 'Girl with a Pear Earring', reference: 'Girl with a Pearl Earring · Johannes Vermeer' },
+    { title: 'The Last Fruit Supper', reference: 'The Last Supper · Leonardo da Vinci', palette: 'last-supper' },
+    { title: 'The Birth of Watermelon', reference: 'The Birth of Venus · Sandro Botticelli', palette: 'birth-of-venus' },
+    { title: 'The Persistence of Gravity', reference: 'The Persistence of Memory · Salvador Dalí', palette: 'persistence-of-memory' },
+    { title: 'The Glass of Apples', reference: 'The Basket of Apples · Paul Cézanne', palette: 'basket-of-apples' },
+    { title: 'The Fruit Gleaners', reference: 'The Gleaners · Jean-François Millet', palette: 'gleaners' },
+    { title: 'The Creation of a Melon', reference: 'The Creation of Adam · Michelangelo', palette: 'creation-of-adam' },
+    { title: 'The Weeping Watermelon', reference: 'Weeping Woman · Pablo Picasso', palette: 'weeping-woman' },
+    { title: 'Girl with a Pear Earring', reference: 'Girl with a Pearl Earring · Johannes Vermeer', palette: 'pearl-earring' },
   ],
   paper: [
-    { title: 'The Persistence of Newsprint', reference: 'The Persistence of Memory · Salvador Dalí' },
-    { title: 'Impression, Morning Edition', reference: 'Impression, soleil levant · Claude Monet' },
-    { title: 'The Starry Byline', reference: 'The Starry Night · Vincent van Gogh' },
-    { title: 'A Sunday Afternoon at the Newsstand', reference: 'A Sunday on La Grande Jatte · Georges Seurat' },
-    { title: 'The Song of the Typewriter', reference: 'At the Café-Concert: The Song of the Dog · Edgar Degas' },
-    { title: 'Young Researcher with a Coffee Mug', reference: 'Young Woman with a Water Pitcher · Johannes Vermeer',
-      mosaic: './assets/paintings/water-pitcher.png' }, // The Met, Open Access (CC0), object 437881.
-    { title: 'The Night Watch at the Copy Desk', reference: 'The Night Watch · Rembrandt van Rijn' },
-    { title: 'The Deadline Scream', reference: 'The Scream · Edvard Munch' },
+    { title: 'The Persistence of Newsprint', reference: 'The Persistence of Memory · Salvador Dalí', palette: 'persistence-of-memory' },
+    { title: 'Impression, Morning Edition', reference: 'Impression, soleil levant · Claude Monet', palette: 'impression-sunrise' },
+    { title: 'The Starry Byline', reference: 'The Starry Night · Vincent van Gogh', palette: 'starry-night' },
+    { title: 'A Sunday Afternoon at the Newsstand', reference: 'A Sunday on La Grande Jatte · Georges Seurat', palette: 'grande-jatte' },
+    { title: 'The Song of the Typewriter', reference: 'At the Café-Concert: The Song of the Dog · Edgar Degas', palette: 'song-of-the-dog' },
+    { title: 'Late Edition at the Moulin de la Galette', reference: 'Bal du moulin de la Galette · Pierre-Auguste Renoir', palette: 'moulin-de-la-galette' },
+    { title: 'The Night Watch at the Copy Desk', reference: 'The Night Watch · Rembrandt van Rijn', palette: 'night-watch' },
+    { title: 'The Deadline Scream', reference: 'The Scream · Edvard Munch', palette: 'scream' },
   ],
 };
 const previousTitle = {};

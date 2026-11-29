@@ -660,7 +660,6 @@ body.is-about .nav-btn::after {
   margin: 4px auto 6px;
   image-rendering: pixelated;
 }
-.painting-reference small { display: block; color: #d1cabc; margin-top: 3px; font: .7rem/1.25 var(--mono); }
 .painting-reference:not(:empty)::before {
   content: "Title inspiration";
   display: block;
