@@ -4,7 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SeungbinJeong</title>
-  <link rel="stylesheet" href="./src/style.css?v=origin-plaque" />
+  <script>
+    try {
+      if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./src/style.css?v=studio-controls" />
   <script type="importmap">
     {
       "imports": {
@@ -31,6 +36,14 @@
         <button class="nav-btn" type="button" data-section="publications">Publications</button>
         <button class="nav-btn" type="button" data-section="contact" data-copy-email title="Copy email address">Contact</button>
       </nav>
+      <div class="studio-controls" role="group" aria-label="Site preferences">
+        <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off-icon" d="M20.5 14A8.7 8.7 0 0 1 10 3.5 8.7 8.7 0 1 0 20.5 14Z"/><g class="on-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+        </button>
+        <button id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true" title="Mute sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on-icon" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off-icon" d="m16 9 5 6m0-6-5 6"/></svg>
+        </button>
+      </div>
     </header>
 
     <!-- Bottom-Center Vessel Selector Bar -->
@@ -165,7 +178,7 @@
       <div class="ach-body">
         <div class="ach-kicker">
           <span>ACHIEVEMENT UNLOCKED</span>
-          <span class="ach-rarity">5.0%</span>
+          <span class="ach-rarity"></span>
         </div>
         <div id="ach-title" class="ach-title"></div>
         <div id="ach-desc" class="ach-desc"></div>
@@ -174,6 +187,6 @@
   </main>
 
   <script defer src="./vendor/html2canvas/html2canvas.min.js"></script>
-  <script type="module" src="./src/app.js?v=portrait-crop"></script>
+  <script type="module" src="./src/app.js?v=studio-controls"></script>
 </body>
 </html>

@@ -16,35 +16,39 @@ export const FRUIT_TIERS = [
   { id: 'watermelon', name: 'Watermelon', radius: 0.535, density: 1.35, restitution: 0.12, friction: 0.56, color: 0x228b3b, modelUrl: './assets/fruits/watermelon.glb' },
 ];
 
-// Rare 5% Easter Egg fruit variants (same tier for Suika merging, unique model + Steam achievement!)
+// Variant probabilities apply when a fruit of the corresponding tier is created.
 export const RARE_VARIANTS = {
   green_apple: {
+    chance: 0.05,
     tier: 0,
     color: 0x66bb33,
     modelUrl: './assets/fruits/green_apple.glb',
     achievementTitle: 'Unripe Discovery',
-    achievementDesc: 'Found a rare Green Apple (5%)',
+    achievementDesc: 'Found a rare Green Apple',
   },
   western_pear: {
+    chance: 0.05,
     tier: 1,
     color: 0xa8b832,
     modelUrl: './assets/fruits/western_pear.glb',
     achievementTitle: 'Wrong Hemisphere',
-    achievementDesc: 'Found a rare Western Pear (5%)',
+    achievementDesc: 'Found a rare Western Pear',
   },
   chamoe: {
+    chance: 0.10,
     tier: 2,
     color: 0xf5c828,
     modelUrl: './assets/fruits/chamoe.glb',
     achievementTitle: 'Local Delicacy',
-    achievementDesc: 'Merged a rare Korean Chamoe (5%)',
+    achievementDesc: 'Merged a rare Korean Chamoe',
   },
   cube_watermelon: {
+    chance: 0.20,
     tier: 3,
     color: 0x228b3b,
     modelUrl: './assets/fruits/cube_watermelon.glb',
     achievementTitle: 'Flat Earth Confirmed',
-    achievementDesc: 'Merged a rare Cube Watermelon (5%)',
+    achievementDesc: 'Merged a rare Cube Watermelon',
   },
 };
 

@@ -89,6 +89,16 @@ export class PublicationsMuseum {
       if (!this.active || this.transitioning || this.currentIndex !== 0) return;
       clearTimeout(this.referenceTimer);
       this.referenceEl.textContent = this.reference;
+      if (this.mosaic) {
+        const image = document.createElement('img');
+        image.className = 'reference-mosaic';
+        image.src = this.mosaic;
+        image.alt = '8 by 8 color study of the original artwork';
+        const credit = document.createElement('small');
+        credit.textContent = 'The Met · Open Access';
+        this.referenceEl.prepend(image);
+        this.referenceEl.append(credit);
+      }
       this.referenceTimer = setTimeout(() => this._hideReference(), 4200);
     });
 
@@ -471,6 +481,7 @@ export class PublicationsMuseum {
     }
     this.prevTitleEl.textContent = meta.title || 'The Last Fruit Supper';
     this.reference = meta.reference;
+    this.mosaic = meta.mosaic;
     this.referenceButtons.forEach(button => { button.disabled = true; });
     this.prevMediumEl.textContent = meta.medium || 'Fruit in glass';
     this.fromPaper = Boolean(meta.fromPaper);
@@ -652,7 +663,7 @@ export class PublicationsMuseum {
   // SAMPLE ARTISTIC RESEARCH TEASER RENDERERS (placeholders until real PNG/MP4)
   // ============================================================================
   _startTeaserLoop() {
-    if (this.rafId) return;
+    if (this.rafId || !this.demoCanvases.length) return;
     const t0 = performance.now();
     const tick = (now) => {
       this.rafId = requestAnimationFrame(tick);

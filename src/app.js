@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { VESSELS, DEFAULT_VESSEL_INDEX } from '../data/vessels.js';
-import { SuikaAudio } from './sound.js';
-import { FRUIT_TIERS, RARE_VARIANTS, SuikaPhysicsWorld, FireworkSystem } from './suika.js';
-import { PublicationsMuseum } from './museum.js?v=gallery-2';
+import { SuikaAudio } from './sound.js?v=studio-controls';
+import { FRUIT_TIERS, RARE_VARIANTS, SuikaPhysicsWorld, FireworkSystem } from './suika.js?v=studio-controls';
+import { PublicationsMuseum } from './museum.js?v=studio-controls';
 import { AboutNewspaper } from './about.js?v=3099f7b';
 import { photograph } from './snapshot.js?v=portrait-crop';
 
@@ -51,13 +51,31 @@ async function copyEmail() {
 }
 document.querySelectorAll('[data-copy-email]').forEach(button => button.addEventListener('click', copyEmail));
 
-const audio = new SuikaAudio();
+function savePreference(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+
+let muted = false;
+try { muted = localStorage.getItem('portfolio-sound') === 'off'; } catch {}
+const audio = new SuikaAudio(muted);
+const soundButton = document.getElementById('sound-toggle');
+function updateSoundButton() {
+  soundButton.setAttribute('aria-pressed', String(!audio.muted));
+  soundButton.title = audio.muted ? 'Enable sound' : 'Mute sound';
+}
+updateSoundButton();
+soundButton.addEventListener('click', () => {
+  audio.setMuted(!audio.muted);
+  savePreference('portfolio-sound', audio.muted ? 'off' : 'on');
+  updateSoundButton();
+});
 const physics = new SuikaPhysicsWorld();
 
 let activeSection = 'home';
 
 function setActiveNavButton(section) {
   activeSection = section;
+  syncHomeLoop();
   navButtons.forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.section === section);
   });
@@ -86,7 +104,10 @@ const paintingTitles = {
     { title: 'The Last Fruit Supper', reference: 'The Last Supper · Leonardo da Vinci' },
     { title: 'The Birth of Watermelon', reference: 'The Birth of Venus · Sandro Botticelli' },
     { title: 'The Persistence of Gravity', reference: 'The Persistence of Memory · Salvador Dalí' },
-    { title: 'Still Life with a Falling Pear', reference: 'An original title inspired by the tradition of fruit still lifes.' },
+    { title: 'The Glass of Apples', reference: 'The Basket of Apples · Paul Cézanne' },
+    { title: 'The Great Wave of Watermelons', reference: 'The Great Wave · Katsushika Hokusai',
+      mosaic: './assets/paintings/great-wave.png' }, // The Met, Open Access (CC0), object 45434.
+    { title: 'The Creation of a Melon', reference: 'The Creation of Adam · Michelangelo' },
     { title: 'The Weeping Watermelon', reference: 'Weeping Woman · Pablo Picasso' },
     { title: 'Girl with a Pear Earring', reference: 'Girl with a Pearl Earring · Johannes Vermeer' },
   ],
@@ -96,6 +117,10 @@ const paintingTitles = {
     { title: 'The Starry Byline', reference: 'The Starry Night · Vincent van Gogh' },
     { title: 'A Sunday Afternoon at the Newsstand', reference: 'A Sunday on La Grande Jatte · Georges Seurat' },
     { title: 'The Song of the Typewriter', reference: 'At the Café-Concert: The Song of the Dog · Edgar Degas' },
+    { title: 'Young Researcher with a Coffee Mug', reference: 'Young Woman with a Water Pitcher · Johannes Vermeer',
+      mosaic: './assets/paintings/water-pitcher.png' }, // The Met, Open Access (CC0), object 437881.
+    { title: 'The Night Watch at the Copy Desk', reference: 'The Night Watch · Rembrandt van Rijn' },
+    { title: 'The Deadline Scream', reference: 'The Scream · Edvard Munch' },
   ],
 };
 const previousTitle = {};
@@ -113,6 +138,7 @@ function captureHomeSnapshot() {
 async function openPublicationsMuseum() {
   if (preparingPage || museum.active || museum.transitioning || about.transitioning) return;
   preparingPage = true;
+  syncHomeLoop();
   try {
     const fromPaper = about.active;
     const vesselName = VESSELS[state.activeVessel].vesselName;
@@ -133,6 +159,7 @@ async function openPublicationsMuseum() {
     setActiveNavButton('publications');
   } finally {
     preparingPage = false;
+    syncHomeLoop();
   }
 }
 
@@ -156,6 +183,7 @@ about.readingLayout.addEventListener('change', ({ matches }) => {
 async function openAboutNewspaper() {
   if (preparingPage || about.active || about.transitioning || museum.transitioning) return;
   preparingPage = true;
+  syncHomeLoop();
   try {
     const fromGallery = museum.active;
     if (!about.readingLayout.matches) await prepareNewspaperPhotos(fromGallery);
@@ -172,6 +200,7 @@ async function openAboutNewspaper() {
     });
   } finally {
     preparingPage = false;
+    syncHomeLoop();
   }
 }
 
@@ -238,6 +267,27 @@ floor.position.y = 0.0;
 floor.receiveShadow = true;
 scene.add(floor);
 
+const themeButton = document.getElementById('theme-toggle');
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeButton.setAttribute('aria-pressed', String(dark));
+  themeButton.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  scene.background.setHex(dark ? 0x171b20 : BG_COLOR);
+  scene.fog.color.copy(scene.background);
+  renderer.setClearColor(scene.background);
+  hemi.intensity = dark ? 0.68 : 0.98;
+  fillLight.color.setHex(dark ? 0xb5caff : 0xf3f7ff);
+  rimLight.intensity = dark ? 1.45 : 0.90;
+  floor.material.opacity = dark ? 0.42 : 0.14;
+}
+applyTheme(document.documentElement.dataset.theme === 'dark');
+themeButton.addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme !== 'dark');
+  savePreference('portfolio-theme', document.documentElement.dataset.theme);
+  lastHomePhoto = '';
+  lastGalleryPhoto = '';
+});
+
 const fireworks = new FireworkSystem(scene);
 
 // ============================================================================
@@ -297,7 +347,7 @@ FRUIT_TIERS.forEach((tier, idx) => {
   );
 });
 
-// Load rare 5% Easter Egg fruit variants (Green Apple & Western Pear)
+// Load the alternate fruit models.
 for (const [key, cfg] of Object.entries(RARE_VARIANTS)) {
   loader.load(
     cfg.modelUrl,
@@ -456,7 +506,7 @@ VESSELS.forEach((v, i) => {
 });
 
 function selectVessel(nextIdx) {
-  if (nextIdx === state.activeVessel) return;
+  if (activeSection !== 'home' || preparingPage || nextIdx === state.activeVessel) return;
   const dir = nextIdx > state.activeVessel ? 1 : -1;
 
   if (state.outgoingVessel >= 0 && vesselMeshes[state.outgoingVessel]) {
@@ -481,7 +531,7 @@ function selectVessel(nextIdx) {
 }
 
 // ============================================================================
-// STEAM-STYLE EASTER EGG ACHIEVEMENT TOAST (5% RARE FRUIT ENCOUNTER!)
+// STEAM-STYLE EASTER EGG ACHIEVEMENT TOAST
 // ============================================================================
 const ACHIEVEMENT_ICONS = {
   green_apple: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -555,6 +605,7 @@ function showNextAchievement() {
   achIconEl.innerHTML = ACHIEVEMENT_ICONS[item.key] || '';
   achTitleEl.textContent = item.title;
   achDescEl.textContent = item.desc;
+  achToastEl.querySelector('.ach-rarity').textContent = (RARE_VARIANTS[item.key].chance * 100).toFixed(1) + '%';
   achToastEl.setAttribute('aria-hidden', 'false');
   achToastEl.classList.add('is-visible');
   audio.playAchievement();
@@ -574,13 +625,15 @@ function showNextAchievement() {
 // FRUIT DROPPING & INTERACTIONS
 // ============================================================================
 const MAX_FRUITS = 26;
-const RARE_CHANCE = new URLSearchParams(window.location.search).has('alwaysrare') ? 1.0 : 0.05; // 5% Easter Egg chance for every fruit tier!
-const RARE_BY_TIER = {
-  0: 'green_apple',
-  1: 'western_pear',
-  2: 'chamoe',
-  3: 'cube_watermelon',
-};
+const alwaysRare = new URLSearchParams(window.location.search).has('alwaysrare');
+const rareByTier = Object.fromEntries(Object.entries(RARE_VARIANTS).map(([key, variant]) => [variant.tier, key]));
+
+function rollVariant(tier) {
+  const key = rareByTier[tier];
+  if (!rareTemplates[key] || (!alwaysRare && Math.random() >= RARE_VARIANTS[key].chance)) return null;
+  queueAchievement(key);
+  return key;
+}
 
 function dropFruit(tier, posOverride = null, velOverride = null, variantKey = null, fromMerge = false) {
   const tmpl = (variantKey && rareTemplates[variantKey]) || fruitTemplates[tier];
@@ -608,22 +661,14 @@ function dropFruit(tier, posOverride = null, velOverride = null, variantKey = nu
 }
 
 function handleNavHoverDrop(btn) {
-  if (activeSection !== 'home' || museum.active || museum.transitioning || about.active || about.transitioning) return;
+  if (preparingPage || activeSection !== 'home' || museum.active || museum.transitioning || about.active || about.transitioning) return;
   const now = performance.now();
   if (now - state.lastSpawnAt < state.spawnCooldownMs) return;
   if (!physics.ready || !fruitTemplates[0] || !fruitTemplates[1]) return;
   state.lastSpawnAt = now;
 
   const tier = Math.random() < 0.62 ? 0 : 1; // Random Apple or Asian Pear!
-  let variantKey = null;
-  if (Math.random() < RARE_CHANCE) {
-    const candidate = tier === 0 ? 'green_apple' : 'western_pear';
-    if (rareTemplates[candidate]) {
-      variantKey = candidate;
-      queueAchievement(variantKey);
-    }
-  }
-
+  const variantKey = rollVariant(tier);
   dropFruit(tier, null, null, variantKey);
   audio.playDrop(tier);
 
@@ -719,10 +764,22 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-let lastTime = performance.now();
+let lastTime;
+let homeFrame = null;
+
+function syncHomeLoop() {
+  const shouldRun = activeSection === 'home' && !preparingPage && !about.active && !museum.active && !document.hidden;
+  if (shouldRun && homeFrame === null) {
+    lastTime = performance.now();
+    homeFrame = requestAnimationFrame(animate);
+  } else if (!shouldRun && homeFrame !== null) {
+    cancelAnimationFrame(homeFrame);
+    homeFrame = null;
+  }
+}
 
 function animate(now) {
-  requestAnimationFrame(animate);
+  homeFrame = requestAnimationFrame(animate);
   const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) * 0.001));
   lastTime = now;
 
@@ -824,12 +881,7 @@ function animate(now) {
     if (m.tier < FRUIT_TIERS.length - 1) {
       const nextTier = m.tier + 1;
       const safePos = physics.findSafeMergePosition(mid, FRUIT_TIERS[nextTier].radius, state.activeVessel);
-      let rareVariant = null;
-      const rareCandidate = RARE_BY_TIER[nextTier];
-      if (rareCandidate && rareTemplates[rareCandidate] && Math.random() < RARE_CHANCE) {
-        rareVariant = rareCandidate;
-        queueAchievement(rareVariant);
-      }
+      const rareVariant = rollVariant(nextTier);
       dropFruit(
         nextTier,
         safePos,
@@ -864,4 +916,5 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
-requestAnimationFrame(animate);
+document.addEventListener('visibilitychange', syncHomeLoop);
+syncHomeLoop();

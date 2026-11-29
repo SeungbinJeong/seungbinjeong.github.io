@@ -3,7 +3,8 @@
 // - Ascending harmonic marimba/bell merge chimes (Apple -> Pear -> Melon -> Watermelon)
 // - Celebratory 3D firework bursts + realistic stereo crowd applause (박수소리) on Watermelon+Watermelon!
 export class SuikaAudio {
-  constructor() {
+  constructor(muted = false) {
+    this.muted = muted;
     this.ctx = null;
     this.master = null;
     this.noiseBuf = null;
@@ -17,7 +18,7 @@ export class SuikaAudio {
       return;
     }
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.62;
+    this.master.gain.value = muted ? 0 : 0.62;
     this.master.connect(this.ctx.destination);
 
     // Shared 2s white noise buffer for claps, fireworks & slide whoosh
@@ -27,7 +28,7 @@ export class SuikaAudio {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.ctx.addEventListener('statechange', () => this.syncState());
     const activate = event => {
-      if (!event.isTrusted || this.ctx.state === 'running') return;
+      if (this.muted || !event.isTrusted || this.ctx.state === 'running') return;
       if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return;
       if (event.type === 'keydown' && (event.ctrlKey || event.metaKey || event.altKey || event.key === 'Escape')) return;
       this.activating = true;
@@ -39,12 +40,19 @@ export class SuikaAudio {
     }
     this.syncState();
     // A browser may grant autoplay before the first interaction.
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => this.syncState());
+    if (!muted && this.ctx.state === 'suspended') this.ctx.resume().catch(() => this.syncState());
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (!this.ctx) return;
+    this.master.gain.setValueAtTime(muted ? 0 : 0.62, this.ctx.currentTime);
+    if (!muted) this.ctx.resume().then(() => this.syncState()).catch(() => {});
   }
 
   syncState() {
     const running = this.ctx.state === 'running';
-    if (running && !this.hasPlayed) {
+    if (!this.muted && running && !this.hasPlayed) {
       this.hasPlayed = true;
       this._ring(this.ctx, this.ctx.currentTime, 780, .10, .23);
     }
@@ -53,7 +61,7 @@ export class SuikaAudio {
   ensureContext() {
     // The audio clock is frozen during resume. An effect from the activating
     // gesture can be scheduled on that clock and will start when it runs.
-    if (!this.ctx || (this.ctx.state !== 'running' &&
+    if (this.muted || !this.ctx || (this.ctx.state !== 'running' &&
         !(this.ctx.state === 'suspended' && this.activating))) return null;
     return this.ctx;
   }

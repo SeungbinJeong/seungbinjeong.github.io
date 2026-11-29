@@ -654,6 +654,13 @@ body.is-about .nav-btn::after {
 }
 
 .painting-reference:empty { opacity: 0; }
+.museum-artwork img.reference-mosaic {
+  width: clamp(40px, 8vh, 80px);
+  height: auto;
+  margin: 4px auto 6px;
+  image-rendering: pixelated;
+}
+.painting-reference small { display: block; color: #d1cabc; margin-top: 3px; font: .7rem/1.25 var(--mono); }
 .painting-reference:not(:empty)::before {
   content: "Title inspiration";
   display: block;
@@ -1517,3 +1524,93 @@ body.is-about .nav-btn::after {
   .news-meta-strip { display: grid; gap: 6px; font-size: .875rem; }
   #contact-email { justify-self: start; min-height: 44px; font-size: 1rem; }
 }
+
+.top-bar .site-nav { margin-left: auto; }
+.studio-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: auto;
+  color: var(--ink);
+}
+.studio-controls button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.studio-controls button:hover { background: rgba(128, 128, 128, .19); }
+.studio-controls button:focus-visible { outline: 2px solid currentColor; }
+.studio-controls svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studio-controls [aria-pressed="false"] .on-icon,
+.studio-controls [aria-pressed="true"] .off-icon { display: none; }
+.is-about .studio-controls { color: #f3eee2; }
+@media (max-width: 720px) {
+  .top-bar .site-nav { margin-left: 0; }
+  .studio-controls { position: absolute; top: -6px; right: 0; }
+  .studio-controls button { width: 44px; height: 44px; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171b20;
+  --ink: #f2eee7;
+  --ink-soft: #c8c7c4;
+  --hairline: rgba(244, 237, 224, .18);
+}
+[data-theme="dark"] .brand-last,
+[data-theme="dark"] .brand-mark:is(:hover, :focus-visible) .brand-first,
+[data-theme="dark"] .vessel-btn.is-active { background: var(--ink); color: var(--bg); }
+[data-theme="dark"] .brand-mark:is(:hover, :focus-visible) .brand-last { background: transparent; color: var(--ink); }
+[data-theme="dark"] :is(.vessel-bar, .museum-hud, .museum-arrow) {
+  background: #24272c;
+  border-color: var(--hairline);
+  color: var(--ink);
+}
+[data-theme="dark"] .vessel-btn:hover:not(.is-active),
+[data-theme="dark"] .museum-arrow:hover:not(:disabled) { background: #393c42; }
+[data-theme="dark"] .museum-view { background: #23272b; }
+[data-theme="dark"] .museum-wall-plaster {
+  background: radial-gradient(ellipse at 48% 0%, #484a46, #303336 52%, #232629);
+}
+[data-theme="dark"] .gallery-spotlight { opacity: .22; }
+[data-theme="dark"] .museum-baseboard { background: linear-gradient(#383b3c, #232526); }
+[data-theme="dark"] .museum-floor {
+  background: repeating-linear-gradient(90deg, transparent 0 117px, rgba(0,0,0,.16) 118px),
+    linear-gradient(#262422, #3a342e);
+}
+[data-theme="dark"] .museum-mat { background: #55544e; }
+[data-theme="dark"] .museum-plaque { background: #292c30; border-color: var(--hairline); }
+[data-theme="dark"] :is(.plaque-title, .plaque-authors .author-self, .museum-thumb.is-active .museum-thumb-label) { color: var(--ink); }
+[data-theme="dark"] :is(.plaque-kicker, .plaque-authors, .plaque-venue, .museum-thumb-label, .museum-counter) { color: #ccc8bf; }
+[data-theme="dark"] .museum-dot { background: #7e8286; }
+[data-theme="dark"] .museum-dot--origin { background: transparent; border-color: #999b9b; }
+[data-theme="dark"] .museum-dot.is-active { background: #f1e9dc; border-color: #f1e9dc; }
+[data-theme="dark"] .about-view { background: #27221f; }
+[data-theme="dark"] .about-desk-surface {
+  background: repeating-linear-gradient(0deg, transparent 0 11px, rgba(205,170,125,.035) 12px),
+    radial-gradient(ellipse at 38% 52%, #4a3a31, #292522 72%, #1f1d1d);
+}
+[data-theme="dark"] .newspaper {
+  color: #efe6d8;
+  background: linear-gradient(92deg, #35322e, #383530 56%, #322f2c 60%, #36332f 66%);
+  box-shadow: 3px 4px 0 -1px #514a41, 6px 7px 0 -2px #433e37, 0 18px 52px #12100e;
+}
+[data-theme="dark"] :is(.masthead-title, .news-main-headline, .news-copy, .news-copy a, .news-side-headline, .news-brief) { color: #f0e9dc; }
+[data-theme="dark"] :is(.masthead-dateline, .news-kicker, .news-meta-strip) { color: #d2c7b7; }
+[data-theme="dark"] :is(.masthead-rule-top, .masthead-dateline, .news-meta-strip, .news-side, .news-sub-article--second) { border-color: #877e70; }
+[data-theme="dark"] .news-copy a { text-decoration-color: #b4a894; }
