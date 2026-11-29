@@ -1,11 +1,11 @@
 const cityStories = [
-  ['Fruit Spotted Falling Into {vessel}', 'Two apples touched and a pear took their place. At press time, witnesses were still waiting for a watermelon.'],
+  ['Two Apples Go In, One Pear Comes Out', 'Two apples touched and a pear took their place. At press time, witnesses were still waiting for a watermelon.'],
   ['A Pear Takes an Unscheduled Roll', 'The pear landed on its side, paused at the rim and rolled back into the pile. The apples barely budged.'],
-  ['Gravity Draws a Crowd at the {vessel}', 'The latest arrival bounced once before settling in. A photographer waited for the pile to hold still. Then another apple dropped.'],
+  ['One More Apple Spoils the Shot', 'The latest arrival bounced once before settling in. A photographer waited for the pile to hold still. Then another apple dropped.'],
 ];
 const galleryStories = [
-  ['Visitor Leaves Gallery for the Newsstand', 'A visitor stepped away from the exhibition to open the morning paper. The view they left behind turned up in the culture section.'],
-  ['Footsteps Heard on a Silent Screen', 'On the gallery wall, a figure shifts its weight and takes a step. A visitor watches the loop again, this time with an eye on the feet.'],
+  ['Visitor Leaves Gallery for the Newsstand', 'A visitor stopped at the newsstand on the way out of the exhibition. They opened the paper to find a photograph of the gallery they’d just left.'],
+  ['Footsteps Heard on a Silent Screen', 'On the gallery wall, a figure shifts its weight and takes a step. On the second viewing, the visitor watches the feet.'],
   ['The Gallery Wall Goes to Press', 'Our picture editor traded the usual exhibition poster for a view from the gallery floor. Even the small print beside the frame made the page.'],
 ];
 
